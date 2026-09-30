@@ -43,7 +43,7 @@ export default function ContactPage({ settings = {} }) {
   const supportEmail = settings.support_email || 'support@goldenzone.in';
   const companyAddress = settings.company_address || 'Jyoti Nagar, Sanchore, Rajasthan, Jalore';
   const companyPincode = settings.company_pincode || '343041';
-  const whatsappGroupUrl = settings.whatsapp_group_url || 'https://chat.whatsapp.com/invite/goldenzone';
+  const whatsappGroupUrl = settings.whatsapp_group_url || 'https://chat.whatsapp.com/B6xyKtDmLW10E3JJS8dECc?mode=gi_t';
 
   const handleChange = (e) => {
     const { name, value } = e.target;

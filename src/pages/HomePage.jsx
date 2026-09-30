@@ -283,7 +283,7 @@ export default function HomePage({ settings = {}, categories = [] }) {
             </a>
 
             <a
-              href={settings.whatsapp_group_url || 'https://chat.whatsapp.com/invite/goldenzone'}
+              href={settings.whatsapp_group_url || 'https://chat.whatsapp.com/B6xyKtDmLW10E3JJS8dECc?mode=gi_t'}
               target="_blank"
               rel="noopener noreferrer"
               style={{

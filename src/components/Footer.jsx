@@ -12,7 +12,7 @@ export default function Footer({ settings = {} }) {
 
   const phone = settings.contact_phone || '9286129921';
   const whatsappNumber = settings.whatsapp_number || '+91 92861 29921';
-  const whatsappGroup = settings.whatsapp_group_url || 'https://chat.whatsapp.com/invite/goldenzone';
+  const whatsappGroup = settings.whatsapp_group_url || 'https://chat.whatsapp.com/B6xyKtDmLW10E3JJS8dECc?mode=gi_t';
   const instagramUrl = settings.instagram_url || 'https://www.instagram.com/goldenzone.in';
   const email = settings.contact_email || 'goldenzone676@gmail.com';
   const supportEmail = settings.support_email || 'support@goldenzone.in';

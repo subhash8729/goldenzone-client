@@ -22,7 +22,7 @@ export const DEFAULT_SITE_SETTINGS = {
   contact_phone: '9286129921',
   whatsapp_contact_name: 'Golden Zone Care',
   whatsapp_chat_url: 'https://wa.me/919286129921?text=Hello,%20I%20want%20to%20know%20more%20about%20Golden%20Zone%20jewellery.',
-  whatsapp_group_url: 'https://chat.whatsapp.com/invite/goldenzone',
+  whatsapp_group_url: 'https://chat.whatsapp.com/B6xyKtDmLW10E3JJS8dECc?mode=gi_t',
 
   // Social Channels
   instagram_url: 'https://www.instagram.com/goldenzone.in',
