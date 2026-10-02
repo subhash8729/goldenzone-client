@@ -1,9 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { orderService, paymentService } from '../services/api';
 import SavedAddressModal from '../components/SavedAddressModal';
+import { loadRazorpaySDK } from '../utils/razorpayLoader';
 import {
   MapPin,
   ShieldCheck,
@@ -15,20 +16,6 @@ import {
   RefreshCw,
   CreditCard
 } from 'lucide-react';
-
-function loadRazorpayScript() {
-  return new Promise((resolve) => {
-    if (window.Razorpay) {
-      resolve(true);
-      return;
-    }
-    const script = document.createElement('script');
-    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
-    script.onload = () => resolve(true);
-    script.onerror = () => resolve(false);
-    document.body.appendChild(script);
-  });
-}
 
 export default function CheckoutPage() {
   const { cart, total, subtotal, clearCart } = useCart();
@@ -62,6 +49,27 @@ export default function CheckoutPage() {
   const [pendingOrderInfo, setPendingOrderInfo] = useState(null);
   const [orderError, setOrderError] = useState('');
 
+  // Critical concurrency & lifecycle guards
+  const isSubmittingRef = useRef(false);
+  const isVerifyingRef = useRef(false);
+  const verificationStartedRef = useRef(false);
+  const isMountedRef = useRef(true);
+  const activeRazorpayRef = useRef(null);
+
+  // Preload Razorpay Checkout script silently on mount & setup cleanup
+  useEffect(() => {
+    isMountedRef.current = true;
+    loadRazorpaySDK().catch(() => {});
+    return () => {
+      isMountedRef.current = false;
+      if (activeRazorpayRef.current && typeof activeRazorpayRef.current.close === 'function') {
+        try {
+          activeRazorpayRef.current.close();
+        } catch {}
+      }
+    };
+  }, []);
+
   // 1. If not authenticated, prompt login
   useEffect(() => {
     if (!isAuthenticated) {
@@ -81,7 +89,7 @@ export default function CheckoutPage() {
     if (isAuthenticated) {
       orderService.getSavedAddress()
         .then((res) => {
-          if (res.data?.hasSavedDetails && res.data?.details) {
+          if (isMountedRef.current && res.data?.hasSavedDetails && res.data?.details) {
             setSavedData(res.data.details);
             setIsSavedModalOpen(true);
           }
@@ -104,7 +112,6 @@ export default function CheckoutPage() {
       if (savedData.district) setDistrict(savedData.district);
       if (savedData.city || savedData.village) setCityVillage(savedData.city || savedData.village);
       if (savedData.pincode) setPincode(savedData.pincode);
-      // NOTE: We do NOT auto-fill coordinates as per Requirement 19
     }
     setIsSavedModalOpen(false);
   };
@@ -127,6 +134,7 @@ export default function CheckoutPage() {
 
     navigator.geolocation.getCurrentPosition(
       (position) => {
+        if (!isMountedRef.current) return;
         setCoordinates({
           latitude: position.coords.latitude,
           longitude: position.coords.longitude
@@ -135,6 +143,7 @@ export default function CheckoutPage() {
         setGeoLoading(false);
       },
       (error) => {
+        if (!isMountedRef.current) return;
         setGeoLoading(false);
         if (error.code === error.PERMISSION_DENIED) {
           setGeoError('Location permission was denied. You can proceed with written address.');
@@ -148,6 +157,11 @@ export default function CheckoutPage() {
 
   // Launch Razorpay Checkout Modal
   const launchRazorpayModal = (orderData) => {
+    if (!orderData || isVerifyingRef.current) return;
+
+    // Reset verification flag for this checkout attempt
+    verificationStartedRef.current = false;
+
     const payable = Number(orderData.payableAmount ?? orderData.totalAmount);
     const isCod = orderData.paymentMode === 'COD';
     const options = {
@@ -169,9 +183,16 @@ export default function CheckoutPage() {
       },
       modal: {
         ondismiss: function () {
-          setSubmitting(false);
-          setPendingOrderInfo(orderData);
-          setOrderError('Payment was not completed. Your jewellery bag and delivery details are preserved. You can click "Retry Payment" below.');
+          // If payment was already completed and verification started/done, ignore dismiss
+          if (verificationStartedRef.current) {
+            return;
+          }
+          isSubmittingRef.current = false;
+          if (isMountedRef.current) {
+            setSubmitting(false);
+            setPendingOrderInfo(orderData);
+            setOrderError('Payment was not completed. Your jewellery bag and delivery details are preserved. You can click "Retry Payment" below.');
+          }
           paymentService.reportPaymentFailed({
             razorpay_order_id: orderData.razorpayOrderId,
             error_description: 'Checkout modal cancelled by customer'
@@ -179,9 +200,18 @@ export default function CheckoutPage() {
         }
       },
       handler: async function (response) {
-        try {
+        // Prevent duplicate verification executions
+        if (verificationStartedRef.current) return;
+        verificationStartedRef.current = true;
+        isVerifyingRef.current = true;
+
+        if (isMountedRef.current) {
           setVerifying(true);
           setOrderError('');
+        }
+
+        try {
+          // Send ONLY necessary cryptographic verification parameters to backend
           const verifyRes = await paymentService.verifyPayment({
             razorpay_order_id: response.razorpay_order_id,
             razorpay_payment_id: response.razorpay_payment_id,
@@ -193,41 +223,75 @@ export default function CheckoutPage() {
             const confirmedNumber = verifyRes.data?.orderNumber || orderData.orderNumber;
             navigate(`/orders/${confirmedNumber}`);
           } else {
-            setOrderError(verifyRes.data?.message || 'Payment verification failed. Please contact customer care.');
+            if (isMountedRef.current) {
+              setOrderError(verifyRes.data?.message || 'Payment verification failed. Please contact customer care.');
+            }
           }
         } catch (vErr) {
-          setOrderError(vErr.response?.data?.message || 'Payment verification error. If money was debited, it will be automatically confirmed.');
+          if (isMountedRef.current) {
+            setOrderError(
+              vErr.response?.data?.message ||
+              'Payment verification error. If money was debited, it will be automatically confirmed shortly.'
+            );
+          }
         } finally {
-          setVerifying(false);
-          setSubmitting(false);
+          isVerifyingRef.current = false;
+          isSubmittingRef.current = false;
+          if (isMountedRef.current) {
+            setVerifying(false);
+            setSubmitting(false);
+          }
         }
       }
     };
 
-    if (window.Razorpay) {
-      const rzp = new window.Razorpay(options);
-      rzp.on('payment.failed', function (resp) {
+    try {
+      if (window.Razorpay) {
+        const rzp = new window.Razorpay(options);
+        activeRazorpayRef.current = rzp;
+
+        rzp.on('payment.failed', function (resp) {
+          if (verificationStartedRef.current) return;
+          isSubmittingRef.current = false;
+          if (isMountedRef.current) {
+            setSubmitting(false);
+            setPendingOrderInfo(orderData);
+            const errMsg = resp.error?.description || 'Payment was declined by your bank/UPI app. Please retry with another payment method.';
+            setOrderError(errMsg);
+          }
+          paymentService.reportPaymentFailed({
+            razorpay_order_id: orderData.razorpayOrderId,
+            razorpay_payment_id: resp.error?.metadata?.payment_id,
+            error_code: resp.error?.code,
+            error_description: resp.error?.description || 'Payment failed'
+          }).catch(() => {});
+        });
+
+        rzp.open();
+      } else {
+        isSubmittingRef.current = false;
+        if (isMountedRef.current) {
+          setSubmitting(false);
+          setOrderError('Unable to initialize Razorpay checkout script. Please refresh and check your internet connection.');
+        }
+      }
+    } catch (err) {
+      isSubmittingRef.current = false;
+      if (isMountedRef.current) {
         setSubmitting(false);
-        setPendingOrderInfo(orderData);
-        const errMsg = resp.error?.description || 'Payment was declined by your bank/UPI app. Please retry with another payment method.';
-        setOrderError(errMsg);
-        paymentService.reportPaymentFailed({
-          razorpay_order_id: orderData.razorpayOrderId,
-          razorpay_payment_id: resp.error?.metadata?.payment_id,
-          error_code: resp.error?.code,
-          error_description: errMsg
-        }).catch(() => {});
-      });
-      rzp.open();
-    } else {
-      setSubmitting(false);
-      setOrderError('Unable to initialize Razorpay checkout script. Please refresh and check your internet connection.');
+        setOrderError('Failed to open payment gateway. Please try again.');
+      }
     }
   };
 
   // 4. Place Order & Open Razorpay
   const handleSubmitOrder = async (e) => {
     if (e) e.preventDefault();
+
+    // Double-click / concurrent submit protection
+    if (isSubmittingRef.current || isVerifyingRef.current) {
+      return;
+    }
     setOrderError('');
 
     if (!isAuthenticated) {
@@ -265,18 +329,22 @@ export default function CheckoutPage() {
       return;
     }
 
+    isSubmittingRef.current = true;
     setSubmitting(true);
 
     try {
-      // 1. Ensure Razorpay script is loaded
-      const scriptLoaded = await loadRazorpayScript();
+      // 1. Ensure Razorpay script is loaded (singleton promise, deduped)
+      const scriptLoaded = await loadRazorpaySDK();
       if (!scriptLoaded) {
-        setOrderError('Could not load Razorpay SDK. Please check your internet connection and try again.');
-        setSubmitting(false);
+        if (isMountedRef.current) {
+          setOrderError('Could not load Razorpay SDK. Please check your internet connection or ad-blocker and try again.');
+          setSubmitting(false);
+        }
+        isSubmittingRef.current = false;
         return;
       }
 
-      // 2. Initiate order on backend (strictly calculates prices from DB)
+      // 2. Initiate order on backend (server calculates all prices from DB)
       const orderPayload = {
         payment_mode: paymentMode,
         full_name: fullName.trim(),
@@ -300,16 +368,33 @@ export default function CheckoutPage() {
 
       if (res.data?.success && res.data?.order) {
         const orderData = res.data.order;
-        setPendingOrderInfo(orderData);
+        if (isMountedRef.current) {
+          setPendingOrderInfo(orderData);
+        }
         launchRazorpayModal(orderData);
       } else {
-        setOrderError(res.data?.message || 'Failed to initiate order. Please try again.');
-        setSubmitting(false);
+        if (isMountedRef.current) {
+          setOrderError(res.data?.message || 'Failed to initiate order. Please try again.');
+          setSubmitting(false);
+        }
+        isSubmittingRef.current = false;
       }
     } catch (err) {
-      setOrderError(err.response?.data?.message || 'Error processing checkout. Please check item availability.');
-      setSubmitting(false);
+      if (isMountedRef.current) {
+        setOrderError(err.response?.data?.message || 'Error processing checkout. Please check item availability.');
+        setSubmitting(false);
+      }
+      isSubmittingRef.current = false;
     }
+  };
+
+  // Safe retry handler for existing initiated order
+  const handleRetryPayment = () => {
+    if (!pendingOrderInfo || isSubmittingRef.current || isVerifyingRef.current) return;
+    isSubmittingRef.current = true;
+    setSubmitting(true);
+    setOrderError('');
+    launchRazorpayModal(pendingOrderInfo);
   };
 
   if (cart.length === 0) {
@@ -788,7 +873,7 @@ export default function CheckoutPage() {
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                         <button
                           type="button"
-                          onClick={() => launchRazorpayModal(pendingOrderInfo)}
+                          onClick={handleRetryPayment}
                           disabled={submitting || verifying}
                           className="btn-gold"
                           style={{
