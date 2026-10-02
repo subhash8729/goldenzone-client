@@ -4,28 +4,32 @@ import Hero from '../components/Hero';
 import AnnouncementBar from '../components/AnnouncementBar';
 import CategoryGrid from '../components/CategoryGrid';
 import ProductCard from '../components/ProductCard';
+import MoveToTop from '../components/MoveToTop';
 import { ProductGridSkeleton } from '../components/LoadingSkeleton';
 import { productService } from '../services/api';
-import { Sparkles, ArrowRight, ShieldCheck, Truck, RefreshCw, Phone } from 'lucide-react';
+import { ArrowRight, Phone } from 'lucide-react';
 import { WhatsAppIcon } from '../components/Icons';
 
 export default function HomePage({ settings = {}, categories = [] }) {
-  const [bestsellers, setBestsellers] = useState([]);
   const [recommended, setRecommended] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function loadHomeProducts() {
       try {
-        const [bestRes, recRes] = await Promise.all([
-          productService.getProducts({ is_bestseller: '1', limit: 8 }),
-          productService.getProducts({ is_recommended: '1', limit: 8 })
-        ]);
+        // Fetch curated recommended products selected in admin
+        const recRes = await productService.getProducts({ is_recommended: '1', limit: 8 });
+        let recData = recRes.data?.data || [];
 
-        setBestsellers(bestRes.data?.data || []);
-        setRecommended(recRes.data?.data || []);
+        // Fallback to active catalog products if no recommendations flagged yet
+        if (!recData || recData.length === 0) {
+          const fallbackRes = await productService.getProducts({ limit: 6 });
+          recData = fallbackRes.data?.data || [];
+        }
+
+        setRecommended(recData);
       } catch (err) {
-        console.error('Failed to load products for homepage:', err);
+        console.error('Failed to load recommended products for homepage:', err);
       } finally {
         setLoading(false);
       }
@@ -34,276 +38,253 @@ export default function HomePage({ settings = {}, categories = [] }) {
     loadHomeProducts();
   }, []);
 
+  const whatsappNumber = (settings.whatsapp_number || '919286129921').replace(/\D/g, '');
+  const contactPhone = settings.contact_phone || '+919286129921';
+  const whatsappChatUrl = settings.whatsapp_chat_url || `https://wa.me/${whatsappNumber}?text=Hello,%20I%20want%20to%20know%20more%20about%20Golden%20Zone%20jewellery.`;
+  const whatsappGroupUrl = settings.whatsapp_group_url || 'https://chat.whatsapp.com/B6xyKtDmLW10E3JJS8dECc?mode=gi_t';
+
   return (
     <div>
-      {/* 1. Hero Section (Static image with LOGIN / REGISTER button) */}
+      {/* 1. Hero Showcase */}
       <Hero settings={settings} />
 
-      {/* 2. Announcement Strip */}
+      {/* 2. Promotional Strip */}
       <AnnouncementBar text={settings.announcement_bar} />
 
-      {/* 3. Shop by Category (Circular Icons) */}
+      {/* 3. Shop by Category (Circular Items) */}
       <CategoryGrid categories={categories} />
 
-      {/* 4. Trust Badges Strip */}
-      <section style={{
-        backgroundColor: '#FFFFFF',
-        borderTop: '1px solid #E8E2D9',
-        borderBottom: '1px solid #E8E2D9',
-        padding: '16px 12px',
-        margin: '12px 0 24px'
-      }}>
-        <div style={{
-          maxWidth: '1200px',
-          margin: '0 auto',
-          display: 'grid',
-          gridTemplateColumns: 'repeat(3, 1fr)',
-          gap: '8px',
-          textAlign: 'center'
-        }}>
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-            <Sparkles size={20} color="#C5A059" style={{ marginBottom: '4px' }} />
-            <span style={{ fontSize: '0.76rem', fontWeight: 700, color: '#520612' }}>1 Gram Gold-Plated</span>
-            <span style={{ fontSize: '0.68rem', color: '#6B635B' }}>Premium Handcrafted Finish</span>
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-            <Truck size={20} color="#C5A059" style={{ marginBottom: '4px' }} />
-            <span style={{ fontSize: '0.76rem', fontWeight: 700, color: '#520612' }}>Fast Dispatch</span>
-            <span style={{ fontSize: '0.68rem', color: '#6B635B' }}>Delivered Safely in India</span>
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-            <ShieldCheck size={20} color="#C5A059" style={{ marginBottom: '4px' }} />
-            <span style={{ fontSize: '0.76rem', fontWeight: 700, color: '#520612' }}>Secure Razorpay</span>
-            <span style={{ fontSize: '0.68rem', color: '#6B635B' }}>100% Protected Payments</span>
-          </div>
-        </div>
-      </section>
-
-      {/* 5. Bestsellers Section (2-column mobile layout) */}
-      <section style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 12px 28px' }}>
+      {/* 4. Curated Recommendations Section */}
+      <section style={{ maxWidth: '1200px', margin: '0 auto', padding: '12px 12px 28px' }}>
         <div style={{ textAlign: 'center', marginBottom: '18px' }}>
           <h2 style={{
             fontFamily: '"Plus Jakarta Sans", system-ui, -apple-system, sans-serif',
-            fontSize: '1.5rem',
+            fontSize: '1.45rem',
             color: '#520612',
             fontWeight: 700,
             marginBottom: '4px'
           }}>
-            Bestselling Jewellery
+            Curated Recommendations
           </h2>
-          <p style={{ fontSize: '0.80rem', color: '#6B635B' }}>
-            Our most popular 1 gram gold-plated chains, balis & kadas
-          </p>
         </div>
 
         {loading ? (
           <ProductGridSkeleton count={4} />
-        ) : (
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(2, 1fr)',
-            gap: '12px'
-          }}>
-            {bestsellers.slice(0, 6).map((product) => (
-              <ProductCard key={product.id} product={product} />
+        ) : recommended.length > 0 ? (
+          <div className="recommendations-grid">
+            {recommended.map((product) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                showBestsellerBadge={false}
+              />
             ))}
+          </div>
+        ) : (
+          <div style={{ textAlign: 'center', padding: '32px 16px', color: '#8E857C' }}>
+            <p style={{ fontSize: '0.88rem' }}>Explore our exquisite handcrafted jewellery collection.</p>
           </div>
         )}
 
-        {/* View All Button */}
-        <div style={{ textAlign: 'center', marginTop: '20px' }}>
+        {/* 5. Explore Full Collection CTA */}
+        <div style={{ textAlign: 'center', marginTop: '24px' }}>
           <Link
             to="/shop"
-            className="btn-outline"
+            className="btn-maroon"
             style={{
-              padding: '10px 28px',
-              fontSize: '0.86rem',
-              letterSpacing: '0.04em'
-            }}
-          >
-            SHOP ALL BESTSELLERS <ArrowRight size={16} />
-          </Link>
-        </div>
-      </section>
-
-      {/* 6. Brand Story / Showroom Banner */}
-      <section style={{
-        backgroundColor: '#520612',
-        color: '#FFFFFF',
-        margin: '20px 0 32px',
-        padding: '36px 16px',
-        textAlign: 'center',
-        position: 'relative'
-      }}>
-        <div style={{ maxWidth: '640px', margin: '0 auto' }}>
-          <span style={{
-            color: '#F5E8C7',
-            fontSize: '0.74rem',
-            fontWeight: 700,
-            letterSpacing: '0.1em',
-            textTransform: 'uppercase',
-            display: 'block',
-            marginBottom: '8px'
-          }}>
-            Craftsmanship & Everyday Luxury
-          </span>
-          <h2 style={{
-            fontFamily: '"Plus Jakarta Sans", system-ui, -apple-system, sans-serif',
-            fontSize: 'clamp(1.4rem, 4vw, 1.85rem)',
-            fontWeight: 700,
-            lineHeight: 1.3,
-            marginBottom: '12px'
-          }}>
-            Authentic 1 Gram Gold-Plated Designs
-          </h2>
-          <p style={{
-            fontSize: '0.84rem',
-            color: '#D4C9BC',
-            lineHeight: 1.6,
-            marginBottom: '20px'
-          }}>
-            At Golden Zone, we take pride in curating thoughtfully designed 1 gram gold-plated pieces tailored for modern men. Enjoy the rich, lustrous aesthetic of royal gold jewellery made practical, lightweight, and versatile for everyday wear and festive occasions.
-          </p>
-          <Link
-            to="/about"
-            style={{
+              padding: '12px 32px',
+              fontSize: '0.88rem',
+              fontWeight: 700,
+              letterSpacing: '0.04em',
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '6px',
-              backgroundColor: '#C5A059',
-              color: '#1F1A17',
-              padding: '9px 22px',
-              borderRadius: '9999px',
-              fontSize: '0.82rem',
-              fontWeight: 700,
-              textDecoration: 'none'
+              gap: '8px'
             }}
           >
-            Read Our Story <ArrowRight size={14} />
+            EXPLORE FULL COLLECTION <ArrowRight size={16} />
           </Link>
         </div>
       </section>
 
-      {/* 7. Recommended For You */}
-      {recommended.length > 0 && (
-        <section style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 12px 32px' }}>
-          <div style={{ textAlign: 'center', marginBottom: '18px' }}>
-            <h2 style={{
-              fontFamily: '"Plus Jakarta Sans", system-ui, -apple-system, sans-serif',
-              fontSize: '1.5rem',
-              color: '#520612',
-              fontWeight: 700,
-              marginBottom: '4px'
-            }}>
-              Curated Recommendations
-            </h2>
-            <p style={{ fontSize: '0.80rem', color: '#6B635B' }}>
-              Handpicked pieces suited for traditional & casual styling
-            </p>
-          </div>
-
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(2, 1fr)',
-            gap: '12px'
-          }}>
-            {recommended.slice(0, 6).map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
-
-          <div style={{ textAlign: 'center', marginTop: '20px' }}>
-            <Link
-              to="/shop"
-              className="btn-maroon"
-              style={{
-                padding: '11px 32px',
-                fontSize: '0.88rem'
-              }}
-            >
-              EXPLORE FULL COLLECTION
-            </Link>
-          </div>
-        </section>
-      )}
-
-      {/* 8. Contact & Social Community Connect */}
+      {/* 6. Connect With Golden Zone Contact Section */}
       <section style={{
         backgroundColor: '#FFFFFF',
         borderTop: '1px solid #E8E2D9',
-        padding: '30px 16px',
-        textAlign: 'center'
+        borderBottom: '1px solid #E8E2D9',
+        padding: '32px 16px 36px',
+        margin: '16px 0 0'
       }}>
-        <div style={{ maxWidth: '600px', margin: '0 auto' }}>
-          <h3 style={{ fontFamily: '"Plus Jakarta Sans", system-ui, -apple-system, sans-serif', fontSize: '1.3rem', color: '#520612', fontWeight: 700, marginBottom: '6px' }}>
+        <div style={{ maxWidth: '880px', margin: '0 auto', textAlign: 'center' }}>
+          <h3 style={{
+            fontFamily: '"Plus Jakarta Sans", system-ui, -apple-system, sans-serif',
+            fontSize: '1.35rem',
+            color: '#520612',
+            fontWeight: 700,
+            marginBottom: '6px'
+          }}>
             Connect With Golden Zone
           </h3>
-          <p style={{ fontSize: '0.80rem', color: '#6B635B', marginBottom: '20px' }}>
+          <p style={{
+            fontSize: '0.82rem',
+            color: '#6B635B',
+            marginBottom: '20px'
+          }}>
             Have questions about jewellery styling or urgent orders? Our support team is here to assist.
           </p>
 
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', justifyContent: 'center' }}>
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+            gap: '12px',
+            justifyContent: 'center'
+          }}>
+            {/* WhatsApp Card */}
             <a
-              href={`https://wa.me/${(settings.whatsapp_number || '919286129921').replace(/\D/g, '')}?text=Hello,%20I%20want%20to%20know%20more%20about%20Golden%20Zone%20jewellery.`}
+              href={whatsappChatUrl}
               target="_blank"
               rel="noopener noreferrer"
               style={{
-                display: 'inline-flex',
+                display: 'flex',
                 alignItems: 'center',
-                gap: '8px',
-                backgroundColor: '#25D366',
-                color: '#FFFFFF',
-                padding: '10px 18px',
-                borderRadius: '9999px',
-                fontSize: '0.82rem',
-                fontWeight: 600,
-                textDecoration: 'none'
-              }}
-            >
-              <WhatsAppIcon size={18} /> WhatsApp: {settings.whatsapp_contact_name || 'Golden Zone Support'}
-            </a>
-
-            <a
-              href={`tel:${settings.contact_phone || '+919286129921'}`}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
+                gap: '12px',
+                padding: '14px 16px',
                 backgroundColor: '#FAF7F2',
-                color: '#520612',
-                border: '1px solid #D4C9BC',
-                padding: '10px 18px',
-                borderRadius: '9999px',
-                fontSize: '0.82rem',
-                fontWeight: 600,
-                textDecoration: 'none'
+                border: '1px solid #E8E2D9',
+                borderRadius: '12px',
+                textDecoration: 'none',
+                color: '#1F1A17',
+                transition: 'all 0.2s ease',
+                boxShadow: '0 2px 6px rgba(0, 0, 0, 0.02)'
+              }}
+              onMouseOver={(e) => {
+                e.currentTarget.style.borderColor = '#25D366';
+                e.currentTarget.style.transform = 'translateY(-2px)';
+                e.currentTarget.style.boxShadow = '0 6px 16px rgba(37, 211, 102, 0.12)';
+              }}
+              onMouseOut={(e) => {
+                e.currentTarget.style.borderColor = '#E8E2D9';
+                e.currentTarget.style.transform = 'translateY(0)';
+                e.currentTarget.style.boxShadow = '0 2px 6px rgba(0, 0, 0, 0.02)';
               }}
             >
-              <Phone size={16} /> Call Support
+              <div style={{
+                width: '42px',
+                height: '42px',
+                borderRadius: '50%',
+                backgroundColor: '#25D366',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#FFFFFF',
+                flexShrink: 0
+              }}>
+                <WhatsAppIcon size={22} />
+              </div>
+              <div style={{ textAlign: 'left' }}>
+                <div style={{ fontSize: '0.86rem', fontWeight: 700, color: '#1F1A17' }}>WhatsApp</div>
+                <div style={{ fontSize: '0.74rem', color: '#6B635B' }}>Chat with our jewellery team</div>
+              </div>
             </a>
 
+            {/* Call Support Card */}
             <a
-              href={settings.whatsapp_group_url || 'https://chat.whatsapp.com/B6xyKtDmLW10E3JJS8dECc?mode=gi_t'}
+              href={`tel:${contactPhone}`}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '12px',
+                padding: '14px 16px',
+                backgroundColor: '#FAF7F2',
+                border: '1px solid #E8E2D9',
+                borderRadius: '12px',
+                textDecoration: 'none',
+                color: '#1F1A17',
+                transition: 'all 0.2s ease',
+                boxShadow: '0 2px 6px rgba(0, 0, 0, 0.02)'
+              }}
+              onMouseOver={(e) => {
+                e.currentTarget.style.borderColor = '#C5A059';
+                e.currentTarget.style.transform = 'translateY(-2px)';
+                e.currentTarget.style.boxShadow = '0 6px 16px rgba(197, 160, 89, 0.18)';
+              }}
+              onMouseOut={(e) => {
+                e.currentTarget.style.borderColor = '#E8E2D9';
+                e.currentTarget.style.transform = 'translateY(0)';
+                e.currentTarget.style.boxShadow = '0 2px 6px rgba(0, 0, 0, 0.02)';
+              }}
+            >
+              <div style={{
+                width: '42px',
+                height: '42px',
+                borderRadius: '50%',
+                backgroundColor: '#C5A059',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#1F1A17',
+                flexShrink: 0
+              }}>
+                <Phone size={20} />
+              </div>
+              <div style={{ textAlign: 'left' }}>
+                <div style={{ fontSize: '0.86rem', fontWeight: 700, color: '#1F1A17' }}>Call Support</div>
+                <div style={{ fontSize: '0.74rem', color: '#6B635B' }}>{contactPhone}</div>
+              </div>
+            </a>
+
+            {/* WhatsApp VIP Group Card */}
+            <a
+              href={whatsappGroupUrl}
               target="_blank"
               rel="noopener noreferrer"
               style={{
-                display: 'inline-flex',
+                display: 'flex',
                 alignItems: 'center',
-                gap: '8px',
-                backgroundColor: '#520612',
-                color: '#FFFFFF',
-                padding: '10px 18px',
-                borderRadius: '9999px',
-                fontSize: '0.82rem',
-                fontWeight: 600,
-                textDecoration: 'none'
+                gap: '12px',
+                padding: '14px 16px',
+                backgroundColor: '#FAF7F2',
+                border: '1px solid #E8E2D9',
+                borderRadius: '12px',
+                textDecoration: 'none',
+                color: '#1F1A17',
+                transition: 'all 0.2s ease',
+                boxShadow: '0 2px 6px rgba(0, 0, 0, 0.02)'
+              }}
+              onMouseOver={(e) => {
+                e.currentTarget.style.borderColor = '#520612';
+                e.currentTarget.style.transform = 'translateY(-2px)';
+                e.currentTarget.style.boxShadow = '0 6px 16px rgba(82, 6, 18, 0.14)';
+              }}
+              onMouseOut={(e) => {
+                e.currentTarget.style.borderColor = '#E8E2D9';
+                e.currentTarget.style.transform = 'translateY(0)';
+                e.currentTarget.style.boxShadow = '0 2px 6px rgba(0, 0, 0, 0.02)';
               }}
             >
-              <WhatsAppIcon size={18} /> Join WhatsApp VIP Group
+              <div style={{
+                width: '42px',
+                height: '42px',
+                borderRadius: '50%',
+                backgroundColor: '#520612',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#F5E8C7',
+                flexShrink: 0
+              }}>
+                <WhatsAppIcon size={22} />
+              </div>
+              <div style={{ textAlign: 'left' }}>
+                <div style={{ fontSize: '0.86rem', fontWeight: 700, color: '#1F1A17' }}>WhatsApp VIP Group</div>
+                <div style={{ fontSize: '0.74rem', color: '#6B635B' }}>Join exclusive member drops</div>
+              </div>
             </a>
           </div>
         </div>
       </section>
+
+      {/* 7. Floating Move to Top button */}
+      <MoveToTop />
     </div>
   );
 }

@@ -732,4 +732,65 @@ button, input, select, textarea {
   }
 }
 
+/* Homepage Curated Recommendations Responsive Grid */
+.recommendations-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+@media (min-width: 640px) {
+  .recommendations-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .recommendations-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+  }
+}
+
+/* Floating Move to Top Button */
+.move-to-top-btn {
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.move-to-top-btn:active {
+  transform: scale(0.92);
+}
+
+@media (max-width: 640px) {
+  .move-to-top-btn {
+    bottom: 18px !important;
+    right: 14px !important;
+    width: 42px !important;
+    height: 42px !important;
+  }
+}
+
+/* Footer Accordion & Responsive Utilities */
+.footer-accordion-content {
+  display: flex;
+}
+
+@media (max-width: 640px) {
+  .footer-accordion-content {
+    display: none;
+  }
+  .footer-accordion-content.open {
+    display: flex;
+  }
+}
+
+@media (min-width: 641px) {
+  .sm\:hidden {
+    display: none !important;
+  }
+}
+
+
+
 

@@ -7,16 +7,13 @@ export default function CategoryGrid({ categories = [] }) {
       <div style={{ textAlign: 'center', marginBottom: '16px' }}>
         <h2 style={{
           fontFamily: '"Plus Jakarta Sans", system-ui, -apple-system, sans-serif',
-          fontSize: '1.45rem',
+          fontSize: '1.4rem',
           color: '#520612',
           fontWeight: 700,
-          marginBottom: '4px'
+          marginBottom: '0'
         }}>
           Shop by Category
         </h2>
-        <p style={{ fontSize: '0.82rem', color: '#6B635B' }}>
-          Explore handcrafted 1 gram gold-plated collections for men
-        </p>
       </div>
 
       {/* Horizontal scroll on mobile, flex-wrap centered on desktop */}

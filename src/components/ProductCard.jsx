@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { ShoppingBag, Eye, Check } from 'lucide-react';
 
-export default function ProductCard({ product }) {
+export default function ProductCard({ product, showBestsellerBadge = true }) {
   const { addToCart } = useCart();
   const [isAdded, setIsAdded] = useState(false);
 
@@ -94,7 +94,7 @@ export default function ProductCard({ product }) {
                     {discountPercent}% OFF
                   </span>
                 )}
-                {product.is_bestseller && (
+                {showBestsellerBadge && product.is_bestseller && (
                   <span style={{
                     backgroundColor: '#C5A059',
                     color: '#1F1A17',

@@ -99,15 +99,17 @@ export default function Footer({ settings = {} }) {
               <span>Quick Links</span>
               <span className="sm:hidden">{openSection === 'links' ? '−' : '+'}</span>
             </button>
-            <ul style={{
-              display: openSection === 'links' || window.innerWidth > 640 ? 'flex' : 'none',
-              flexDirection: 'column',
-              gap: '8px',
-              listStyle: 'none',
-              padding: 0,
-              margin: 0,
-              fontSize: '0.84rem'
-            }}>
+            <ul
+              className={`footer-accordion-content ${openSection === 'links' ? 'open' : ''}`}
+              style={{
+                flexDirection: 'column',
+                gap: '8px',
+                listStyle: 'none',
+                padding: 0,
+                margin: 0,
+                fontSize: '0.84rem'
+              }}
+            >
               <li><Link to="/shop" style={{ color: '#D4C9BC' }}>All Jewellery</Link></li>
               <li><Link to="/orders" style={{ color: '#D4C9BC' }}>Track Parcel Status</Link></li>
               <li><Link to="/about" style={{ color: '#D4C9BC' }}>About Golden Zone</Link></li>
@@ -139,16 +141,18 @@ export default function Footer({ settings = {} }) {
               <span>Trust & Assurance</span>
               <span className="sm:hidden">{openSection === 'service' ? '−' : '+'}</span>
             </button>
-            <ul style={{
-              display: openSection === 'service' || window.innerWidth > 640 ? 'flex' : 'none',
-              flexDirection: 'column',
-              gap: '8px',
-              listStyle: 'none',
-              padding: 0,
-              margin: 0,
-              fontSize: '0.84rem',
-              color: '#D4C9BC'
-            }}>
+            <ul
+              className={`footer-accordion-content ${openSection === 'service' ? 'open' : ''}`}
+              style={{
+                flexDirection: 'column',
+                gap: '8px',
+                listStyle: 'none',
+                padding: 0,
+                margin: 0,
+                fontSize: '0.84rem',
+                color: '#D4C9BC'
+              }}
+            >
               <li>✓ Authentic 1 Gram Micro Gold Plating</li>
               <li>✓ High Skin Comfort & Anti-Tarnish</li>
               <li>✓ Free Shipping Across All India</li>
@@ -180,12 +184,14 @@ export default function Footer({ settings = {} }) {
               <span>Get In Touch</span>
               <span className="sm:hidden">{openSection === 'contact' ? '−' : '+'}</span>
             </button>
-            <div style={{
-              display: openSection === 'contact' || window.innerWidth > 640 ? 'flex' : 'none',
-              flexDirection: 'column',
-              gap: '10px',
-              fontSize: '0.84rem'
-            }}>
+            <div
+              className={`footer-accordion-content ${openSection === 'contact' ? 'open' : ''}`}
+              style={{
+                flexDirection: 'column',
+                gap: '10px',
+                fontSize: '0.84rem'
+              }}
+            >
               <a href={`tel:${phone}`} style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#D4C9BC', textDecoration: 'none' }}>
                 <Phone size={15} color="#C5A059" /> {phone}
               </a>
