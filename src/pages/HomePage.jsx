@@ -56,7 +56,7 @@ export default function HomePage({ settings = {}, categories = [] }) {
 
       {/* 4. Curated Recommendations Section */}
       <section style={{ maxWidth: '1200px', margin: '0 auto', padding: '12px 12px 28px' }}>
-        <div style={{ textAlign: 'center', marginBottom: '18px' }}>
+        <div style={{ marginBottom: '18px', padding: '0 4px' }}>
           <h2 style={{
             fontFamily: '"Plus Jakarta Sans", system-ui, -apple-system, sans-serif',
             fontSize: '1.45rem',
@@ -64,7 +64,7 @@ export default function HomePage({ settings = {}, categories = [] }) {
             fontWeight: 700,
             marginBottom: '4px'
           }}>
-            Curated Recommendations
+            Recommendations
           </h2>
         </div>
 

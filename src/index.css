@@ -791,6 +791,33 @@ button, input, select, textarea {
   }
 }
 
+/* Perfectly Rounded Icon Buttons */
+.gz-icon-circle-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: #FFFFFF;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  color: var(--primary-maroon);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s ease;
+}
 
+.gz-icon-circle-btn:active {
+  transform: scale(0.92);
+}
 
+.gz-icon-circle-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
 
+@media (max-width: 768px) {
+  .header-logo-home {
+    display: none !important;
+  }
+}

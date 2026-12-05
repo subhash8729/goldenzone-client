@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Menu, X, Search, User, ShoppingBag, Phone, ChevronRight } from 'lucide-react';
 import { WhatsAppIcon } from './Icons';
 import { useAuth } from '../context/AuthContext';
@@ -9,9 +9,21 @@ export default function Header({ categories = [], settings = {} }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [isScrolled, setIsScrolled] = useState(false);
   const { isAuthenticated, user, openAuthModal } = useAuth();
   const { totalItems, openCart } = useCart();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const isHomePage = location.pathname === '/';
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 30);
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
@@ -30,19 +42,31 @@ export default function Header({ categories = [], settings = {} }) {
     }
   };
 
+  const isTransparent = isHomePage && !isScrolled;
+
   return (
     <>
-      <header style={{
-        position: 'sticky',
-        top: 0,
-        zIndex: 40,
-        backgroundColor: '#FAF7F2',
-        borderBottom: '1px solid #E8E2D9'
-      }}>
+      <header
+        style={{
+          position: isTransparent ? 'absolute' : 'sticky',
+          top: 0,
+          left: 0,
+          right: 0,
+          width: '100%',
+          zIndex: 40,
+          backgroundColor: isTransparent ? 'transparent' : '#FAF7F2',
+          borderBottom: isTransparent ? 'none' : '1px solid #E8E2D9',
+          boxShadow: isTransparent ? 'none' : '0 2px 10px rgba(0, 0, 0, 0.05)',
+          background: isTransparent
+            ? 'linear-gradient(to bottom, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0) 100%)'
+            : '#FAF7F2',
+          transition: 'background 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease'
+        }}
+      >
         <div style={{
           maxWidth: '1200px',
           margin: '0 auto',
-          padding: '10px 16px',
+          padding: '12px 16px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between'
@@ -56,33 +80,44 @@ export default function Header({ categories = [], settings = {} }) {
                 background: 'none',
                 border: 'none',
                 cursor: 'pointer',
-                color: '#520612',
+                color: isTransparent ? '#9333EA' : '#520612',
                 display: 'flex',
-                alignItems: 'center'
+                alignItems: 'center',
+                padding: '4px',
+                transition: 'color 0.2s ease'
               }}
             >
-              <Menu size={24} />
+              <Menu size={26} strokeWidth={2.4} />
             </button>
 
             {/* Desktop Navigation Links */}
             <nav style={{ display: 'none' }} className="desktop-nav">
-              <Link to="/" style={{ fontSize: '0.9rem', fontWeight: 500, color: '#1F1A17' }}>Home</Link>
-              <Link to="/shop" style={{ fontSize: '0.9rem', fontWeight: 500, color: '#1F1A17' }}>All Jewellery</Link>
-              <Link to="/shop?category=chain" style={{ fontSize: '0.9rem', fontWeight: 500, color: '#1F1A17' }}>Chains</Link>
-              <Link to="/shop?category=bali" style={{ fontSize: '0.9rem', fontWeight: 500, color: '#1F1A17' }}>Balis</Link>
-              <Link to="/shop?category=kada" style={{ fontSize: '0.9rem', fontWeight: 500, color: '#1F1A17' }}>Kadas</Link>
-              <Link to="/about" style={{ fontSize: '0.9rem', fontWeight: 500, color: '#1F1A17' }}>About Us</Link>
-              <Link to="/contact" style={{ fontSize: '0.9rem', fontWeight: 500, color: '#1F1A17' }}>Contact Us</Link>
+              <Link to="/" style={{ fontSize: '0.9rem', fontWeight: 600, color: isTransparent ? '#FFFFFF' : '#1F1A17' }}>Home</Link>
+              <Link to="/shop" style={{ fontSize: '0.9rem', fontWeight: 600, color: isTransparent ? '#FFFFFF' : '#1F1A17' }}>All Jewellery</Link>
+              <Link to="/shop?category=chain" style={{ fontSize: '0.9rem', fontWeight: 600, color: isTransparent ? '#FFFFFF' : '#1F1A17' }}>Chains</Link>
+              <Link to="/shop?category=bali" style={{ fontSize: '0.9rem', fontWeight: 600, color: isTransparent ? '#FFFFFF' : '#1F1A17' }}>Balis</Link>
+              <Link to="/shop?category=kada" style={{ fontSize: '0.9rem', fontWeight: 600, color: isTransparent ? '#FFFFFF' : '#1F1A17' }}>Kadas</Link>
+              <Link to="/about" style={{ fontSize: '0.9rem', fontWeight: 600, color: isTransparent ? '#FFFFFF' : '#1F1A17' }}>About Us</Link>
+              <Link to="/contact" style={{ fontSize: '0.9rem', fontWeight: 600, color: isTransparent ? '#FFFFFF' : '#1F1A17' }}>Contact Us</Link>
             </nav>
           </div>
 
-          {/* Center: Golden Zone Brand Logo */}
-          <Link to="/" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textDecoration: 'none' }}>
+          {/* Center: Golden Zone Brand Logo (Hidden on mobile hero to match reference image) */}
+          <Link
+            to="/"
+            className={isTransparent ? 'header-logo-home' : ''}
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              textDecoration: 'none'
+            }}
+          >
             <img
               src="https://res.cloudinary.com/dgxaol7mz/image/upload/v1789872272/ChatGPT_Image_Sep_19_2026_11_08_00_AM_nrqbem.png"
               alt="Golden Zone"
               style={{
-                height: '46px',
+                height: '42px',
                 width: 'auto',
                 borderRadius: '8px',
                 objectFit: 'contain'
@@ -106,82 +141,107 @@ export default function Header({ categories = [], settings = {} }) {
             </span>
           </Link>
 
-          {/* Right: Actions (Search, Account, Cart) */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+          {/* Right: Perfectly Rounded Icon Action Buttons */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            {/* Search Icon Button */}
             <button
               onClick={() => setIsSearchOpen(!isSearchOpen)}
               aria-label="Search"
+              className="gz-icon-circle-btn"
               style={{
-                background: 'none',
+                width: '40px',
+                height: '40px',
+                borderRadius: '50%',
+                backgroundColor: '#FFFFFF',
                 border: 'none',
-                cursor: 'pointer',
                 color: '#520612',
                 display: 'flex',
-                alignItems: 'center'
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.16)',
+                transition: 'transform 0.15s ease, box-shadow 0.15s ease'
               }}
             >
-              <Search size={22} />
+              <Search size={20} strokeWidth={2.3} />
             </button>
 
+            {/* User / Account Icon Button */}
             <button
               onClick={handleUserClick}
               aria-label="Account"
               title={isAuthenticated ? `Logged in: ${user?.full_name}` : 'Login / Register'}
+              className="gz-icon-circle-btn"
               style={{
-                background: 'none',
+                width: '40px',
+                height: '40px',
+                borderRadius: '50%',
+                backgroundColor: '#FFFFFF',
                 border: 'none',
-                cursor: 'pointer',
                 color: '#520612',
                 display: 'flex',
                 alignItems: 'center',
-                position: 'relative'
+                justifyContent: 'center',
+                cursor: 'pointer',
+                position: 'relative',
+                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.16)',
+                transition: 'transform 0.15s ease, box-shadow 0.15s ease'
               }}
             >
-              <User size={22} />
+              <User size={20} strokeWidth={2.3} />
               {isAuthenticated && (
                 <span style={{
                   position: 'absolute',
-                  top: '-2px',
-                  right: '-2px',
+                  top: '2px',
+                  right: '2px',
                   width: '8px',
                   height: '8px',
                   backgroundColor: '#22C55E',
                   borderRadius: '50%',
-                  border: '1.5px solid #FAF7F2'
+                  border: '1.5px solid #FFFFFF'
                 }} />
               )}
             </button>
 
+            {/* Shopping Bag / Cart Icon Button with Maroon Badge */}
             <button
               onClick={openCart}
               aria-label="Shopping Cart"
+              className="gz-icon-circle-btn"
               style={{
-                background: 'none',
+                width: '40px',
+                height: '40px',
+                borderRadius: '50%',
+                backgroundColor: '#FFFFFF',
                 border: 'none',
-                cursor: 'pointer',
                 color: '#520612',
                 display: 'flex',
                 alignItems: 'center',
-                position: 'relative'
+                justifyContent: 'center',
+                cursor: 'pointer',
+                position: 'relative',
+                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.16)',
+                transition: 'transform 0.15s ease, box-shadow 0.15s ease'
               }}
             >
-              <ShoppingBag size={22} />
+              <ShoppingBag size={20} strokeWidth={2.3} />
               {totalItems > 0 && (
                 <span style={{
                   position: 'absolute',
-                  top: '-6px',
-                  right: '-8px',
+                  top: '-4px',
+                  right: '-4px',
                   backgroundColor: '#520612',
                   color: '#FFFFFF',
-                  fontSize: '0.65rem',
-                  fontWeight: 700,
-                  width: '18px',
-                  height: '18px',
+                  fontSize: '0.68rem',
+                  fontWeight: 800,
+                  width: '19px',
+                  height: '19px',
                   borderRadius: '50%',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  border: '2px solid #FAF7F2'
+                  border: '2px solid #FFFFFF',
+                  boxShadow: '0 1px 4px rgba(0, 0, 0, 0.25)'
                 }}>
                   {totalItems}
                 </span>

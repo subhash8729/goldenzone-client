@@ -38,11 +38,12 @@ export default function Hero({ settings = {} }) {
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      minHeight: '340px',
-      maxHeight: '540px',
-      aspectRatio: '16 / 9'
+      minHeight: '420px',
+      height: 'min(66vh, 560px)',
+      paddingTop: '50px',
+      paddingBottom: '20px'
     }}>
-      {/* Background HTML5 AutoPlay Video */}
+      {/* Background HTML5 AutoPlay Video or Poster */}
       <video
         ref={videoRef}
         key={heroVideo}
@@ -59,19 +60,19 @@ export default function Hero({ settings = {} }) {
           width: '100%',
           height: '100%',
           objectFit: 'cover',
-          objectPosition: 'center center'
+          objectPosition: 'center 18%'
         }}
       />
 
-      {/* Clean Subtle Dark Scrim (No pink/red overlay) for text legibility */}
+      {/* Subtle Dark Scrim for Crisp Contrast on White Text */}
       <div style={{
         position: 'absolute',
         inset: 0,
-        background: 'linear-gradient(to top, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.25) 50%, rgba(0, 0, 0, 0.45) 100%)',
+        background: 'linear-gradient(to top, rgba(0, 0, 0, 0.65) 0%, rgba(0, 0, 0, 0.22) 50%, rgba(0, 0, 0, 0.40) 100%)',
         pointerEvents: 'none'
       }} />
 
-      {/* Minimal Brand & Action Content */}
+      {/* Brand Center Content: Title & Logo Badge (Matching Reference Screenshot) */}
       <div style={{
         position: 'relative',
         zIndex: 2,
@@ -81,124 +82,42 @@ export default function Hero({ settings = {} }) {
         justifyContent: 'center',
         textAlign: 'center',
         padding: '0 20px',
-        color: '#FFFFFF',
-        maxWidth: '720px'
+        color: '#FFFFFF'
       }}>
-        {/* Subtle Brand Pill */}
-        <div style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '6px',
-          backgroundColor: 'rgba(197, 160, 89, 0.25)',
-          border: '1px solid rgba(197, 160, 89, 0.65)',
-          padding: '4px 14px',
-          borderRadius: '9999px',
-          fontSize: '0.74rem',
-          fontWeight: 700,
-          color: '#F5E8C7',
-          letterSpacing: '0.08em',
-          textTransform: 'uppercase',
-          marginBottom: '12px',
-          backdropFilter: 'blur(4px)'
-        }}>
-          <Sparkles size={13} color="#C5A059" /> 1 Gram Gold-Plated
-        </div>
-
-        {/* Hero Title using Plus Jakarta Sans */}
+        {/* Bold Clean Golden Zone Title */}
         <h1 style={{
           fontFamily: '"Plus Jakarta Sans", system-ui, -apple-system, sans-serif',
-          fontSize: 'clamp(2rem, 5.5vw, 3.25rem)',
+          fontSize: 'clamp(2.2rem, 7vw, 3.4rem)',
           fontWeight: 800,
-          lineHeight: 1.12,
+          lineHeight: 1.15,
           color: '#FFFFFF',
-          textShadow: '0 2px 12px rgba(0, 0, 0, 0.6)',
-          marginBottom: '8px',
+          textShadow: '0 2px 14px rgba(0, 0, 0, 0.65)',
+          marginBottom: '12px',
           letterSpacing: '-0.01em'
         }}>
           {heroTitle}
         </h1>
 
-        {/* Minimal Subtitle */}
-        <p style={{
-          fontFamily: '"Plus Jakarta Sans", system-ui, -apple-system, sans-serif',
-          maxWidth: '520px',
-          fontSize: 'clamp(0.82rem, 2.2vw, 0.94rem)',
-          color: '#F3ECE1',
-          lineHeight: 1.45,
-          marginBottom: '20px',
-          fontWeight: 500,
-          textShadow: '0 1px 6px rgba(0, 0, 0, 0.5)'
+        {/* Golden Zone Square/Rounded Logo Badge */}
+        <div style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          borderRadius: '12px',
+          overflow: 'hidden',
+          boxShadow: '0 4px 16px rgba(0, 0, 0, 0.45)',
+          backgroundColor: '#4A154B'
         }}>
-          {heroSubtitle}
-        </p>
-
-        {/* Action Button */}
-        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', justifyContent: 'center' }}>
-          <button
-            onClick={handleCtaClick}
+          <img
+            src={settings.logo_url || 'https://res.cloudinary.com/dgxaol7mz/image/upload/v1789872272/ChatGPT_Image_Sep_19_2026_11_08_00_AM_nrqbem.png'}
+            alt="Golden Zone"
             style={{
-              fontFamily: '"Plus Jakarta Sans", system-ui, -apple-system, sans-serif',
-              backgroundColor: '#C5A059',
-              color: '#1F1A17',
-              border: 'none',
-              padding: '12px 28px',
-              borderRadius: '9999px',
-              fontSize: '0.90rem',
-              fontWeight: 700,
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '8px',
-              boxShadow: '0 4px 18px rgba(0, 0, 0, 0.4)',
-              transition: 'transform 0.15s ease, background-color 0.2s ease'
+              height: '52px',
+              width: 'auto',
+              display: 'block',
+              objectFit: 'contain'
             }}
-            onMouseOver={(e) => {
-              e.currentTarget.style.backgroundColor = '#D4B36D';
-              e.currentTarget.style.transform = 'translateY(-1px)';
-            }}
-            onMouseOut={(e) => {
-              e.currentTarget.style.backgroundColor = '#C5A059';
-              e.currentTarget.style.transform = 'translateY(0)';
-            }}
-          >
-            {isAuthenticated ? (
-              <>
-                <UserCheck size={16} /> Welcome, {user?.full_name?.split(' ')[0]} — Shop Now
-              </>
-            ) : (
-              <>
-                LOGIN / REGISTER <ArrowRight size={16} />
-              </>
-            )}
-          </button>
-
-          <button
-            onClick={() => navigate('/shop')}
-            style={{
-              fontFamily: '"Plus Jakarta Sans", system-ui, -apple-system, sans-serif',
-              backgroundColor: 'rgba(255, 255, 255, 0.12)',
-              color: '#FFFFFF',
-              border: '1.5px solid rgba(255, 255, 255, 0.5)',
-              padding: '12px 24px',
-              borderRadius: '9999px',
-              fontSize: '0.90rem',
-              fontWeight: 700,
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '8px',
-              backdropFilter: 'blur(6px)',
-              transition: 'all 0.2s ease'
-            }}
-            onMouseOver={(e) => {
-              e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.25)';
-            }}
-            onMouseOut={(e) => {
-              e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.12)';
-            }}
-          >
-            <ShoppingBag size={16} /> EXPLORE DESIGNS
-          </button>
+          />
         </div>
       </div>
     </section>
