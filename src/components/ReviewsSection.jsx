@@ -10,10 +10,12 @@ export default function ReviewsSection({ reviews = [], productId, onReviewSubmit
   const [reviewText, setReviewText] = useState('');
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
+  const [isError, setIsError] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!isAuthenticated) {
+      setIsError(true);
       setMessage('Please log in to write a verified review.');
       openAuthModal();
       return;
@@ -22,18 +24,21 @@ export default function ReviewsSection({ reviews = [], productId, onReviewSubmit
 
     setLoading(true);
     setMessage('');
+    setIsError(false);
     try {
       await reviewService.submitReview({
         product_id: productId,
         rating,
         review_text: reviewText.trim()
       });
+      setIsError(false);
       setMessage('Thank you! Your verified review was submitted for approval.');
       setReviewText('');
       setShowAddForm(false);
       if (onReviewSubmitted) onReviewSubmitted();
     } catch (err) {
-      setMessage('Failed to submit review. Please try again.');
+      setIsError(true);
+      setMessage(err.response?.data?.message || 'Failed to submit review. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -79,9 +84,9 @@ export default function ReviewsSection({ reviews = [], productId, onReviewSubmit
 
       {message && (
         <div style={{
-          backgroundColor: '#F0FDF4',
-          border: '1px solid #BBF7D0',
-          color: '#166534',
+          backgroundColor: isError ? '#FEF2F2' : '#F0FDF4',
+          border: isError ? '1px solid #FCA5A5' : '1px solid #BBF7D0',
+          color: isError ? '#991B1B' : '#166534',
           fontSize: '0.80rem',
           padding: '8px 12px',
           borderRadius: '8px',

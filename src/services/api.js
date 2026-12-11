@@ -1,6 +1,22 @@
 import axios from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
+export const DEFAULT_BACKEND_ORIGIN = 'https://backend.goldenzone.in';
+
+export function resolveApiBaseUrl(rawUrl = import.meta.env.VITE_API_URL) {
+  let url = (rawUrl || DEFAULT_BACKEND_ORIGIN).trim();
+  if (!url) {
+    return `${DEFAULT_BACKEND_ORIGIN}/api`;
+  }
+  if (url.endsWith('/')) {
+    url = url.slice(0, -1);
+  }
+  if (url.startsWith('http') && !url.endsWith('/api')) {
+    url = `${url}/api`;
+  }
+  return url;
+}
+
+export const API_BASE_URL = resolveApiBaseUrl();
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -27,9 +43,12 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response && error.response.status === 401 && localStorage.getItem('goldenzone_customer_token')) {
-      // Clear token if unauthorized / expired
+      // Clear token if unauthorized / expired and notify AuthContext
       localStorage.removeItem('goldenzone_customer_token');
       localStorage.removeItem('goldenzone_customer_user');
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('gz:auth-expired'));
+      }
     }
     return Promise.reject(error);
   }

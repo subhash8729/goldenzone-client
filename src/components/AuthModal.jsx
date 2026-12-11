@@ -223,6 +223,8 @@ export default function AuthModal() {
                 </span>
                 <input
                   type="tel"
+                  inputMode="numeric"
+                  autoComplete="tel-national"
                   maxLength={10}
                   value={mobile}
                   onChange={(e) => setMobile(e.target.value.replace(/\D/g, ''))}
@@ -232,7 +234,7 @@ export default function AuthModal() {
                     flex: 1,
                     border: 'none',
                     background: 'transparent',
-                    fontSize: '0.92rem',
+                    fontSize: '1rem',
                     color: '#1F1A17',
                     outline: 'none',
                     fontWeight: 500
@@ -284,6 +286,8 @@ export default function AuthModal() {
                 <KeyRound size={18} color="#8E857C" style={{ marginRight: '8px' }} />
                 <input
                   type="text"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
                   maxLength={6}
                   value={otp}
                   onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
@@ -293,7 +297,7 @@ export default function AuthModal() {
                     flex: 1,
                     border: 'none',
                     background: 'transparent',
-                    fontSize: '1rem',
+                    fontSize: '1.05rem',
                     letterSpacing: '0.2em',
                     color: '#1F1A17',
                     outline: 'none',

@@ -7,30 +7,44 @@ import SavedAddressModal from '../components/SavedAddressModal';
 import { loadRazorpaySDK } from '../utils/razorpayLoader';
 import {
   MapPin,
-  ShieldCheck,
+  Phone,
+  Hash,
+  LocateFixed,
   CheckCircle2,
   AlertCircle,
   ArrowLeft,
+  ArrowRight,
   Loader2,
   Lock,
   RefreshCw,
-  CreditCard
+  CreditCard,
+  Banknote,
+  Truck
 } from 'lucide-react';
 
 export default function CheckoutPage() {
-  const { cart, total, subtotal, clearCart } = useCart();
+  const { cart, total, clearCart } = useCart();
   const { isAuthenticated, user, openAuthModal } = useAuth();
   const navigate = useNavigate();
 
-  // Form states
-  const [fullName, setFullName] = useState(user?.full_name !== 'Not Named' ? (user?.full_name || '') : '');
+  // Checkout Wizard Step: 'delivery' | 'payment'
+  const [step, setStep] = useState('delivery');
+
+  // Minimal Checkout Form States (Primary Mobile, Delivery Address/Area, PIN Code)
   const [primaryMobile, setPrimaryMobile] = useState(user?.mobile_number || '');
-  const [secondaryMobile, setSecondaryMobile] = useState(user?.secondary_mobile || '');
   const [address, setAddress] = useState(user?.address || '');
-  const [state, setState] = useState(user?.state || 'Rajasthan');
-  const [district, setDistrict] = useState(user?.district || '');
-  const [cityVillage, setCityVillage] = useState(user?.city || user?.village || '');
   const [pincode, setPincode] = useState(user?.pincode || '');
+  const hasPrefilledRef = useRef(false);
+
+  // Preserve optional profile metadata silently for DB schema compatibility if saved
+  const savedProfileMetaRef = useRef({
+    full_name: user?.full_name && user.full_name !== 'Not Named' ? user.full_name : '',
+    secondary_mobile: user?.secondary_mobile || null,
+    state: user?.state || '',
+    district: user?.district || '',
+    city: user?.city || '',
+    village: user?.village || ''
+  });
 
   // Geolocation states
   const [coordinates, setCoordinates] = useState({ latitude: null, longitude: null });
@@ -56,7 +70,6 @@ export default function CheckoutPage() {
   const isMountedRef = useRef(true);
   const activeRazorpayRef = useRef(null);
 
-  // Preload Razorpay Checkout script silently on mount & setup cleanup
   useEffect(() => {
     isMountedRef.current = true;
     loadRazorpaySDK().catch(() => {});
@@ -70,21 +83,31 @@ export default function CheckoutPage() {
     };
   }, []);
 
-  // 1. If not authenticated, prompt login
   useEffect(() => {
     if (!isAuthenticated) {
       openAuthModal();
     }
-  }, [isAuthenticated]);
+  }, [isAuthenticated, openAuthModal]);
 
-  // Populate a newly authenticated customer's known details without overwriting form edits.
+  // Populate initial user details once without overwriting manual user edits
   useEffect(() => {
     if (!user) return;
-    if (!fullName && user.full_name && user.full_name !== 'Not Named') setFullName(user.full_name);
-    if (!primaryMobile && user.mobile_number) setPrimaryMobile(user.mobile_number);
-  }, [user, fullName, primaryMobile]);
+    savedProfileMetaRef.current = {
+      full_name: user.full_name && user.full_name !== 'Not Named' ? user.full_name : '',
+      secondary_mobile: user.secondary_mobile || null,
+      state: user.state || '',
+      district: user.district || '',
+      city: user.city || '',
+      village: user.village || ''
+    };
+    if (!hasPrefilledRef.current) {
+      if (user.mobile_number) setPrimaryMobile(user.mobile_number);
+      if (user.address) setAddress(user.address);
+      if (user.pincode) setPincode(user.pincode);
+      hasPrefilledRef.current = true;
+    }
+  }, [user]);
 
-  // 2. Fetch saved customer details in the background (Non-blocking)
   useEffect(() => {
     if (isAuthenticated) {
       orderService.getSavedAddress()
@@ -100,28 +123,27 @@ export default function CheckoutPage() {
     }
   }, [isAuthenticated]);
 
-  // User clicked "USE SAVED DETAILS"
   const handleUseSavedDetails = () => {
     if (savedData) {
-      if (savedData.full_name && savedData.full_name !== 'Not Named') {
-        setFullName(savedData.full_name);
-      }
-      if (savedData.secondary_mobile) setSecondaryMobile(savedData.secondary_mobile);
+      if (savedData.mobile_number) setPrimaryMobile(savedData.mobile_number);
       if (savedData.address) setAddress(savedData.address);
-      if (savedData.state) setState(savedData.state);
-      if (savedData.district) setDistrict(savedData.district);
-      if (savedData.city || savedData.village) setCityVillage(savedData.city || savedData.village);
       if (savedData.pincode) setPincode(savedData.pincode);
+      savedProfileMetaRef.current = {
+        full_name: savedData.full_name && savedData.full_name !== 'Not Named' ? savedData.full_name : savedProfileMetaRef.current.full_name,
+        secondary_mobile: savedData.secondary_mobile || null,
+        state: savedData.state || '',
+        district: savedData.district || '',
+        city: savedData.city || '',
+        village: savedData.village || ''
+      };
     }
     setIsSavedModalOpen(false);
   };
 
-  // User clicked "ENTER NEW DETAILS"
   const handleEnterNewDetails = () => {
     setIsSavedModalOpen(false);
   };
 
-  // 3. Browser Geolocation Button: "Get Current Location"
   const handleGetLocation = () => {
     if (!navigator.geolocation) {
       setGeoError('Geolocation is not supported by your browser.');
@@ -146,24 +168,59 @@ export default function CheckoutPage() {
         if (!isMountedRef.current) return;
         setGeoLoading(false);
         if (error.code === error.PERMISSION_DENIED) {
-          setGeoError('Location permission was denied. You can proceed with written address.');
+          setGeoError('Location permission denied. Please enter your address and PIN code manually.');
         } else {
-          setGeoError('Could not retrieve GPS coordinates. Proceeding with manual address.');
+          setGeoError('Unable to fetch location. Please proceed with your address and PIN code.');
         }
       },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
     );
   };
 
+  const validateDeliveryStep = () => {
+    setOrderError('');
+    if (!isAuthenticated) {
+      openAuthModal();
+      return false;
+    }
+    if (cart.length === 0) {
+      setOrderError('Your cart is empty. Please add products before checking out.');
+      return false;
+    }
+    const cleanMobile = primaryMobile.replace(/\D/g, '').slice(-10);
+    if (cleanMobile.length !== 10) {
+      setOrderError('Please enter a valid 10-digit mobile number.');
+      return false;
+    }
+    if (!address.trim()) {
+      setOrderError('Please enter your delivery address or area.');
+      return false;
+    }
+    if (!/^\d{6}$/.test(pincode.trim())) {
+      setOrderError('Please enter a valid 6-digit PIN code.');
+      return false;
+    }
+    return true;
+  };
+
+  const handleContinueToPayment = (e) => {
+    e.preventDefault();
+    if (validateDeliveryStep()) {
+      setStep('payment');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
   // Launch Razorpay Checkout Modal
   const launchRazorpayModal = (orderData) => {
     if (!orderData || isVerifyingRef.current) return;
 
-    // Reset verification flag for this checkout attempt
     verificationStartedRef.current = false;
 
     const payable = Number(orderData.payableAmount ?? orderData.totalAmount);
     const isCod = orderData.paymentMode === 'COD';
+    const meta = savedProfileMetaRef.current;
+
     const options = {
       key: orderData.razorpayKeyId,
       amount: Math.round(payable * 100),
@@ -175,15 +232,14 @@ export default function CheckoutPage() {
       image: 'https://res.cloudinary.com/dgxaol7mz/image/upload/v1789872272/ChatGPT_Image_Sep_19_2026_11_08_00_AM_nrqbem.png',
       order_id: orderData.razorpayOrderId,
       prefill: {
-        name: fullName.trim(),
+        name: meta.full_name || undefined,
         contact: primaryMobile.replace(/\D/g, '').slice(-10)
       },
       theme: {
-        color: '#520612' // Brand Deep Maroon
+        color: '#520612'
       },
       modal: {
         ondismiss: function () {
-          // If payment was already completed and verification started/done, ignore dismiss
           if (verificationStartedRef.current) {
             return;
           }
@@ -191,7 +247,7 @@ export default function CheckoutPage() {
           if (isMountedRef.current) {
             setSubmitting(false);
             setPendingOrderInfo(orderData);
-            setOrderError('Payment was not completed. Your jewellery bag and delivery details are preserved. You can click "Retry Payment" below.');
+            setOrderError('Payment was not completed. Click "Retry Payment" to finish your order.');
           }
           paymentService.reportPaymentFailed({
             razorpay_order_id: orderData.razorpayOrderId,
@@ -200,7 +256,6 @@ export default function CheckoutPage() {
         }
       },
       handler: async function (response) {
-        // Prevent duplicate verification executions
         if (verificationStartedRef.current) return;
         verificationStartedRef.current = true;
         isVerifyingRef.current = true;
@@ -211,7 +266,6 @@ export default function CheckoutPage() {
         }
 
         try {
-          // Send ONLY necessary cryptographic verification parameters to backend
           const verifyRes = await paymentService.verifyPayment({
             razorpay_order_id: response.razorpay_order_id,
             razorpay_payment_id: response.razorpay_payment_id,
@@ -221,17 +275,17 @@ export default function CheckoutPage() {
           if (verifyRes.data?.success) {
             clearCart();
             const confirmedNumber = verifyRes.data?.orderNumber || orderData.orderNumber;
-            navigate(`/orders/${confirmedNumber}`);
+            navigate(`/orders/${confirmedNumber}?confirmed=1`);
           } else {
             if (isMountedRef.current) {
-              setOrderError(verifyRes.data?.message || 'Payment verification failed. Please contact customer care.');
+              setOrderError(verifyRes.data?.message || 'Payment verification failed. Please contact support.');
             }
           }
         } catch (vErr) {
           if (isMountedRef.current) {
             setOrderError(
               vErr.response?.data?.message ||
-              'Payment verification error. If money was debited, it will be automatically confirmed shortly.'
+                'Payment verification error. If money was debited, your order will be confirmed shortly.'
             );
           }
         } finally {
@@ -256,7 +310,7 @@ export default function CheckoutPage() {
           if (isMountedRef.current) {
             setSubmitting(false);
             setPendingOrderInfo(orderData);
-            const errMsg = resp.error?.description || 'Payment was declined by your bank/UPI app. Please retry with another payment method.';
+            const errMsg = resp.error?.description || 'Payment was declined. Please retry with another method.';
             setOrderError(errMsg);
           }
           paymentService.reportPaymentFailed({
@@ -272,10 +326,10 @@ export default function CheckoutPage() {
         isSubmittingRef.current = false;
         if (isMountedRef.current) {
           setSubmitting(false);
-          setOrderError('Unable to initialize Razorpay checkout script. Please refresh and check your internet connection.');
+          setOrderError('Unable to initialize Razorpay checkout. Please refresh and try again.');
         }
       }
-    } catch (err) {
+    } catch {
       isSubmittingRef.current = false;
       if (isMountedRef.current) {
         setSubmitting(false);
@@ -284,48 +338,15 @@ export default function CheckoutPage() {
     }
   };
 
-  // 4. Place Order & Open Razorpay
   const handleSubmitOrder = async (e) => {
     if (e) e.preventDefault();
 
-    // Double-click / concurrent submit protection
     if (isSubmittingRef.current || isVerifyingRef.current) {
       return;
     }
-    setOrderError('');
 
-    if (!isAuthenticated) {
-      openAuthModal();
-      return;
-    }
-
-    if (cart.length === 0) {
-      setOrderError('Your cart is empty. Please add products before checking out.');
-      return;
-    }
-
-    if (!fullName.trim()) {
-      setOrderError('Please enter your full name.');
-      return;
-    }
-    if (!primaryMobile.trim() || primaryMobile.replace(/\D/g, '').length < 10) {
-      setOrderError('Please enter a valid 10-digit primary mobile number.');
-      return;
-    }
-    if (!address.trim()) {
-      setOrderError('Please enter your complete delivery address.');
-      return;
-    }
-    if (!district.trim() || !pincode.trim()) {
-      setOrderError('Please fill in District and PIN Code.');
-      return;
-    }
-    if (!/^\d{6}$/.test(pincode.trim())) {
-      setOrderError('Please enter a valid 6-digit PIN Code.');
-      return;
-    }
-    if (secondaryMobile && secondaryMobile.replace(/\D/g, '').length !== 10) {
-      setOrderError('Please enter a valid 10-digit alternate mobile number, or leave it blank.');
+    if (!validateDeliveryStep()) {
+      setStep('delivery');
       return;
     }
 
@@ -333,31 +354,30 @@ export default function CheckoutPage() {
     setSubmitting(true);
 
     try {
-      // 1. Ensure Razorpay script is loaded (singleton promise, deduped)
       const scriptLoaded = await loadRazorpaySDK();
       if (!scriptLoaded) {
         if (isMountedRef.current) {
-          setOrderError('Could not load Razorpay SDK. Please check your internet connection or ad-blocker and try again.');
+          setOrderError('Could not load Razorpay SDK. Please check your connection and try again.');
           setSubmitting(false);
         }
         isSubmittingRef.current = false;
         return;
       }
 
-      // 2. Initiate order on backend (server calculates all prices from DB)
+      const meta = savedProfileMetaRef.current;
       const orderPayload = {
         payment_mode: paymentMode,
-        full_name: fullName.trim(),
         primary_mobile: primaryMobile.replace(/\D/g, '').slice(-10),
-        secondary_mobile: secondaryMobile ? secondaryMobile.replace(/\D/g, '').slice(-10) : null,
         address: address.trim(),
-        state: state.trim(),
-        district: district.trim(),
-        city: cityVillage.trim(),
-        village: cityVillage.trim(),
         pincode: pincode.trim(),
         latitude: coordinates.latitude,
         longitude: coordinates.longitude,
+        ...(meta.full_name ? { full_name: meta.full_name } : {}),
+        ...(meta.secondary_mobile ? { secondary_mobile: meta.secondary_mobile } : {}),
+        ...(meta.state ? { state: meta.state } : {}),
+        ...(meta.district ? { district: meta.district } : {}),
+        ...(meta.city ? { city: meta.city } : {}),
+        ...(meta.village ? { village: meta.village } : {}),
         items: cart.map((c) => ({
           product_id: c.id,
           quantity: c.quantity
@@ -388,7 +408,6 @@ export default function CheckoutPage() {
     }
   };
 
-  // Safe retry handler for existing initiated order
   const handleRetryPayment = () => {
     if (!pendingOrderInfo || isSubmittingRef.current || isVerifyingRef.current) return;
     isSubmittingRef.current = true;
@@ -399,23 +418,26 @@ export default function CheckoutPage() {
 
   if (cart.length === 0) {
     return (
-      <div style={{ maxWidth: '600px', margin: '60px auto', padding: '0 16px', textAlign: 'center' }}>
-        <h2 style={{ fontFamily: '"Plus Jakarta Sans", system-ui, -apple-system, sans-serif', color: '#520612', marginBottom: '8px' }}>
+      <div style={{ maxWidth: '540px', margin: '60px auto', padding: '0 16px', textAlign: 'center' }}>
+        <h1 style={{ fontSize: '1.35rem', color: '#520612', fontWeight: 800, marginBottom: '8px' }}>
           Your Bag is Empty
-        </h2>
+        </h1>
         <p style={{ color: '#6B635B', marginBottom: '20px', fontSize: '0.86rem' }}>
-          Please add items to your cart before proceeding to checkout.
+          Add jewellery items to your bag before checking out.
         </p>
-        <button onClick={() => navigate('/shop')} className="btn-maroon">
+        <button type="button" onClick={() => navigate('/shop')} className="btn-maroon">
           Explore Collection
         </button>
       </div>
     );
   }
 
+  const codAdvance = Math.min(total, 200);
+  const codRemaining = Math.max(0, total - codAdvance);
+  const payableNow = paymentMode === 'COD' ? codAdvance : total;
+
   return (
-    <div style={{ maxWidth: '800px', margin: '0 auto', padding: '16px 14px 48px' }}>
-      {/* Saved Address Prompt Modal */}
+    <div style={{ maxWidth: '580px', margin: '0 auto', padding: '16px 14px 56px' }}>
       <SavedAddressModal
         isOpen={isSavedModalOpen}
         savedData={savedData}
@@ -423,535 +445,411 @@ export default function CheckoutPage() {
         onEnterNew={handleEnterNewDetails}
       />
 
-      {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '18px' }}>
+      {/* Top Back & Title */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '18px' }}>
         <button
-          onClick={() => navigate(-1)}
-          style={{ background: 'none', border: 'none', color: '#520612', cursor: 'pointer' }}
+          type="button"
+          onClick={() => (step === 'payment' ? setStep('delivery') : navigate(-1))}
+          aria-label="Go back"
+          style={{
+            background: 'none',
+            border: 'none',
+            color: '#3A0610',
+            cursor: 'pointer',
+            padding: '6px',
+            display: 'flex',
+            alignItems: 'center'
+          }}
         >
-          <ArrowLeft size={20} />
+          <ArrowLeft size={20} strokeWidth={2.2} aria-hidden="true" />
         </button>
-        <h1 style={{ fontFamily: '"Plus Jakarta Sans", system-ui, -apple-system, sans-serif', fontSize: '1.4rem', color: '#520612', fontWeight: 700 }}>
-          Checkout & Delivery
+        <h1 style={{ fontSize: '1.25rem', color: '#3A0610', fontWeight: 800 }}>
+          {step === 'delivery' ? 'Checkout & Delivery' : 'Select Payment Method'}
         </h1>
       </div>
 
+      {/* 3-Step Indicator (Delivery -> Payment -> Confirm) */}
+      <nav aria-label="Checkout progress" style={{ marginBottom: '20px' }}>
+        <ol
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            listStyle: 'none',
+            padding: '0 8px',
+            margin: 0
+          }}
+        >
+          {[
+            { id: 'delivery', num: 1, label: 'Delivery' },
+            { id: 'payment', num: 2, label: 'Payment' },
+            { id: 'confirm', num: 3, label: 'Confirm' }
+          ].map((s, idx) => {
+            const isActive = step === s.id;
+            const isCompleted = step === 'payment' && s.id === 'delivery';
+            return (
+              <React.Fragment key={s.id}>
+                <li
+                  aria-current={isActive ? 'step' : undefined}
+                  style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}
+                >
+                  <div
+                    style={{
+                      width: '28px',
+                      height: '28px',
+                      borderRadius: '50%',
+                      backgroundColor: isActive || isCompleted ? '#520612' : '#EDE6DC',
+                      color: isActive || isCompleted ? '#FFFFFF' : '#6B635B',
+                      fontSize: '0.78rem',
+                      fontWeight: 800,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}
+                  >
+                    {isCompleted ? '✓' : s.num}
+                  </div>
+                  <span
+                    style={{
+                      fontSize: '0.72rem',
+                      fontWeight: isActive || isCompleted ? 700 : 500,
+                      color: isActive || isCompleted ? '#3A0610' : '#8E857C'
+                    }}
+                  >
+                    {s.label}
+                  </span>
+                </li>
+                {idx < 2 && (
+                  <li aria-hidden="true" style={{ flex: 1, height: '1.5px', backgroundColor: '#DED5CA', margin: '0 8px 18px' }} />
+                )}
+              </React.Fragment>
+            );
+          })}
+        </ol>
+      </nav>
+
+      {/* Error Alert */}
       {orderError && (
-        <div style={{
-          backgroundColor: '#FEF2F2',
-          border: '1px solid #FCA5A5',
-          color: '#991B1B',
-          fontSize: '0.84rem',
-          padding: '10px 14px',
-          borderRadius: '10px',
-          marginBottom: '16px',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px'
-        }}>
-          <AlertCircle size={18} />
+        <div
+          role="alert"
+          style={{
+            backgroundColor: '#FEF2F2',
+            border: '1px solid #FCA5A5',
+            color: '#991B1B',
+            fontSize: '0.84rem',
+            padding: '10px 14px',
+            borderRadius: '12px',
+            marginBottom: '16px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px'
+          }}
+        >
+          <AlertCircle size={18} style={{ flexShrink: 0 }} aria-hidden="true" />
           <span>{orderError}</span>
         </div>
       )}
 
-      {/* Checkout Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '20px' }}>
-        {/* Delivery Address Form */}
-        <form onSubmit={handleSubmitOrder} style={{
-          backgroundColor: '#FFFFFF',
-          borderRadius: '14px',
-          border: '1px solid #E8E2D9',
-          padding: '20px 16px',
-          boxShadow: '0 2px 10px rgba(82, 6, 18, 0.04)'
-        }}>
-          <h2 style={{ fontFamily: '"Plus Jakarta Sans", system-ui, -apple-system, sans-serif', fontSize: '1.15rem', color: '#520612', fontWeight: 700, marginBottom: '14px' }}>
-            Delivery Information
-          </h2>
-
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px' }}>
-            <div>
-              <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, marginBottom: '4px' }}>
-                Full Name *
-              </label>
-              <input
-                type="text"
-                required
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                placeholder="Receiver's full name"
-                style={{
-                  width: '100%',
-                  padding: '9px 12px',
-                  border: '1px solid #D4C9BC',
-                  borderRadius: '8px',
-                  fontSize: '0.88rem',
-                  backgroundColor: '#FAF7F2'
-                }}
-              />
+      {/* STEP 1: DELIVERY DETAILS */}
+      {step === 'delivery' && (
+        <form onSubmit={handleContinueToPayment}>
+          <div
+            style={{
+              backgroundColor: '#FFFFFF',
+              borderRadius: '18px',
+              border: '1px solid #EDE6DC',
+              padding: '20px 16px',
+              boxShadow: '0 4px 16px rgba(82, 6, 18, 0.04)',
+              marginBottom: '18px'
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
+              <Truck size={18} color="#3A0610" aria-hidden="true" />
+              <h2 style={{ fontSize: '1.05rem', color: '#3A0610', fontWeight: 800 }}>
+                Delivery Details
+              </h2>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+            <div style={{ display: 'grid', gap: '14px' }}>
+              {/* Mobile Number */}
               <div>
-                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, marginBottom: '4px' }}>
-                  Primary Mobile *
+                <label
+                  htmlFor="checkout-mobile"
+                  style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#1F1A17', marginBottom: '6px' }}
+                >
+                  Mobile Number
                 </label>
-                <input
-                  type="tel"
-                  required
-                  maxLength={10}
-                  value={primaryMobile}
-                  onChange={(e) => setPrimaryMobile(e.target.value.replace(/\D/g, ''))}
-                  placeholder="10-digit number"
-                  style={{
-                    width: '100%',
-                    padding: '9px 12px',
-                    border: '1px solid #D4C9BC',
-                    borderRadius: '8px',
-                    fontSize: '0.88rem',
-                    backgroundColor: '#FAF7F2'
-                  }}
-                />
-              </div>
-
-              <div>
-                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, marginBottom: '4px' }}>
-                  Alternate Mobile (Opt)
-                </label>
-                <input
-                  type="tel"
-                  maxLength={10}
-                  value={secondaryMobile}
-                  onChange={(e) => setSecondaryMobile(e.target.value.replace(/\D/g, ''))}
-                  placeholder="Secondary contact"
-                  style={{
-                    width: '100%',
-                    padding: '9px 12px',
-                    border: '1px solid #D4C9BC',
-                    borderRadius: '8px',
-                    fontSize: '0.88rem',
-                    backgroundColor: '#FAF7F2'
-                  }}
-                />
-              </div>
-            </div>
-
-            <div>
-              <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, marginBottom: '4px' }}>
-                Street Address / Colony / House No. *
-              </label>
-              <textarea
-                rows={2}
-                required
-                value={address}
-                onChange={(e) => setAddress(e.target.value)}
-                placeholder="Detailed address for courier delivery"
-                style={{
-                  width: '100%',
-                  padding: '8px 12px',
-                  border: '1px solid #D4C9BC',
-                  borderRadius: '8px',
-                  fontSize: '0.88rem',
-                  backgroundColor: '#FAF7F2',
-                  resize: 'none'
-                }}
-              />
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
-              <div>
-                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, marginBottom: '4px' }}>
-                  City or Village *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={cityVillage}
-                  onChange={(e) => setCityVillage(e.target.value)}
-                  placeholder="City / Village"
-                  style={{
-                    width: '100%',
-                    padding: '9px 12px',
-                    border: '1px solid #D4C9BC',
-                    borderRadius: '8px',
-                    fontSize: '0.88rem',
-                    backgroundColor: '#FAF7F2'
-                  }}
-                />
-              </div>
-
-              <div>
-                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, marginBottom: '4px' }}>
-                  PIN Code *
-                </label>
-                <input
-                  type="text"
-                  required
-                  maxLength={6}
-                  value={pincode}
-                  onChange={(e) => setPincode(e.target.value.replace(/\D/g, ''))}
-                  placeholder="6-digit PIN"
-                  style={{
-                    width: '100%',
-                    padding: '9px 12px',
-                    border: '1px solid #D4C9BC',
-                    borderRadius: '8px',
-                    fontSize: '0.88rem',
-                    backgroundColor: '#FAF7F2'
-                  }}
-                />
-              </div>
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
-              <div>
-                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, marginBottom: '4px' }}>
-                  District *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={district}
-                  onChange={(e) => setDistrict(e.target.value)}
-                  placeholder="District"
-                  style={{
-                    width: '100%',
-                    padding: '9px 12px',
-                    border: '1px solid #D4C9BC',
-                    borderRadius: '8px',
-                    fontSize: '0.88rem',
-                    backgroundColor: '#FAF7F2'
-                  }}
-                />
-              </div>
-
-              <div>
-                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, marginBottom: '4px' }}>
-                  State *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={state}
-                  onChange={(e) => setState(e.target.value)}
-                  placeholder="State"
-                  style={{
-                    width: '100%',
-                    padding: '9px 12px',
-                    border: '1px solid #D4C9BC',
-                    borderRadius: '8px',
-                    fontSize: '0.88rem',
-                    backgroundColor: '#FAF7F2'
-                  }}
-                />
-              </div>
-            </div>
-
-            {/* Geolocation Section */}
-            <div style={{
-              backgroundColor: '#FAF7F2',
-              border: '1px dashed #C5A059',
-              borderRadius: '10px',
-              padding: '12px 14px',
-              marginTop: '6px'
-            }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <div>
-                  <span style={{ fontSize: '0.80rem', fontWeight: 700, color: '#520612', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <MapPin size={16} /> GPS Location for Courier Delivery
-                  </span>
-                  <p style={{ fontSize: '0.72rem', color: '#6B635B', marginTop: '2px' }}>
-                    Helps delivery riders locate your doorstep accurately.
-                  </p>
+                <div className="gz-input-wrap">
+                  <Phone size={17} color="#6B635B" aria-hidden="true" />
+                  <span style={{ fontSize: '0.92rem', fontWeight: 700, color: '#520612' }}>+91</span>
+                  <input
+                    id="checkout-mobile"
+                    name="mobile"
+                    type="tel"
+                    inputMode="numeric"
+                    autoComplete="tel-national"
+                    maxLength={10}
+                    required
+                    value={primaryMobile}
+                    onChange={(e) => setPrimaryMobile(e.target.value.replace(/\D/g, ''))}
+                    placeholder="10-digit mobile number"
+                    className="gz-input"
+                  />
                 </div>
+              </div>
+
+              {/* Address / Area */}
+              <div>
+                <label
+                  htmlFor="checkout-address"
+                  style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#1F1A17', marginBottom: '6px' }}
+                >
+                  Address
+                </label>
+                <div className="gz-input-wrap" style={{ alignItems: 'flex-start', paddingTop: '4px', paddingBottom: '4px' }}>
+                  <MapPin size={17} color="#6B635B" style={{ marginTop: '12px', flexShrink: 0 }} aria-hidden="true" />
+                  <textarea
+                    id="checkout-address"
+                    name="address"
+                    rows={2}
+                    required
+                    autoComplete="street-address"
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value)}
+                    placeholder="House / Street / Colony / Area"
+                    className="gz-input"
+                    style={{ resize: 'vertical', minHeight: '44px' }}
+                  />
+                </div>
+              </div>
+
+              {/* PIN Code */}
+              <div>
+                <label
+                  htmlFor="checkout-pincode"
+                  style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#1F1A17', marginBottom: '6px' }}
+                >
+                  PIN Code
+                </label>
+                <div className="gz-input-wrap">
+                  <Hash size={17} color="#6B635B" aria-hidden="true" />
+                  <input
+                    id="checkout-pincode"
+                    name="pincode"
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="postal-code"
+                    maxLength={6}
+                    required
+                    value={pincode}
+                    onChange={(e) => setPincode(e.target.value.replace(/\D/g, ''))}
+                    placeholder="6-digit PIN"
+                    className="gz-input"
+                  />
+                </div>
+              </div>
+
+              {/* Minimal Use Current Location button */}
+              <div style={{ textAlign: 'center', marginTop: '4px' }}>
                 <button
                   type="button"
                   onClick={handleGetLocation}
                   disabled={geoLoading}
                   style={{
-                    backgroundColor: geoSuccess ? '#DCFCE7' : '#520612',
-                    color: geoSuccess ? '#166534' : '#FFFFFF',
-                    border: geoSuccess ? '1px solid #86EFAC' : 'none',
-                    padding: '7px 14px',
-                    borderRadius: '9999px',
-                    fontSize: '0.74rem',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    display: 'flex',
+                    display: 'inline-flex',
                     alignItems: 'center',
-                    gap: '4px',
-                    flexShrink: 0
+                    justifyContent: 'center',
+                    gap: '8px',
+                    minHeight: '42px',
+                    padding: '8px 20px',
+                    borderRadius: '9999px',
+                    border: geoSuccess ? '1px solid #86EFAC' : '1px solid #DED5CA',
+                    backgroundColor: geoSuccess ? '#F0FDF4' : '#FAF7F2',
+                    color: geoSuccess ? '#166534' : '#3A0610',
+                    fontSize: '0.82rem',
+                    fontWeight: 700,
+                    cursor: geoLoading ? 'wait' : 'pointer'
                   }}
                 >
                   {geoLoading ? (
                     <>
-                      <Loader2 size={12} className="animate-spin" /> Locating...
+                      <Loader2 size={15} className="animate-spin" aria-hidden="true" /> Locating...
                     </>
                   ) : geoSuccess ? (
                     <>
-                      <CheckCircle2 size={13} /> Location Saved
+                      <CheckCircle2 size={15} aria-hidden="true" /> Current Location Attached
                     </>
                   ) : (
-                    'Get Current Location'
+                    <>
+                      <LocateFixed size={15} aria-hidden="true" /> Use Current Location
+                    </>
                   )}
                 </button>
+                {geoError && (
+                  <p style={{ fontSize: '0.74rem', color: '#991B1B', marginTop: '6px' }}>{geoError}</p>
+                )}
               </div>
-
-              {geoSuccess && (
-                <p style={{ fontSize: '0.72rem', color: '#166534', marginTop: '6px', fontWeight: 600 }}>
-                  ✓ Coordinates captured ({coordinates.latitude?.toFixed(4)}, {coordinates.longitude?.toFixed(4)}). A Google Maps location link will be attached to your parcel.
-                </p>
-              )}
-
-              {geoError && (
-                <p style={{ fontSize: '0.72rem', color: '#991B1B', marginTop: '6px' }}>
-                  {geoError}
-                </p>
-              )}
             </div>
-
-            {/* Payment Options Selection */}
-            {(() => {
-              const codAdvance = Math.min(total, 200);
-              const codRemaining = Math.max(0, total - codAdvance);
-              const payableNow = paymentMode === 'COD' ? codAdvance : total;
-
-              return (
-                <div style={{ marginTop: '16px' }}>
-                  <label style={{ display: 'block', fontSize: '0.86rem', fontWeight: 700, color: '#520612', marginBottom: '10px' }}>
-                    Select Payment Method
-                  </label>
-
-                  {/* Option 1: Pay Full Amount Online */}
-                  <div
-                    onClick={() => setPaymentMode('ONLINE')}
-                    style={{
-                      backgroundColor: paymentMode === 'ONLINE' ? '#FFFDF8' : '#FAF7F2',
-                      borderRadius: '12px',
-                      padding: '14px 16px',
-                      border: paymentMode === 'ONLINE' ? '2px solid #520612' : '1px solid #D4C9BC',
-                      cursor: 'pointer',
-                      marginBottom: '10px',
-                      transition: 'all 0.2s ease',
-                      boxShadow: paymentMode === 'ONLINE' ? '0 2px 8px rgba(82,6,18,0.08)' : 'none'
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <div style={{
-                          width: '18px',
-                          height: '18px',
-                          borderRadius: '50%',
-                          border: paymentMode === 'ONLINE' ? '5px solid #520612' : '2px solid #8E857C',
-                          backgroundColor: '#FFFFFF'
-                        }} />
-                        <div>
-                          <span style={{ fontSize: '0.90rem', fontWeight: 700, color: '#520612' }}>
-                            Pay Full Amount Online
-                          </span>
-                          <span style={{ display: 'block', fontSize: '0.78rem', color: '#166534', fontWeight: 600 }}>
-                            Pay ₹{total.toLocaleString('en-IN')} now
-                          </span>
-                        </div>
-                      </div>
-                      <span style={{
-                        backgroundColor: '#DCFCE7',
-                        color: '#166534',
-                        fontSize: '0.68rem',
-                        fontWeight: 700,
-                        padding: '2px 8px',
-                        borderRadius: '9999px',
-                        border: '1px solid #86EFAC'
-                      }}>
-                        FASTEST DELIVERY
-                      </span>
-                    </div>
-                    <p style={{ fontSize: '0.74rem', color: '#6B635B', marginLeft: '28px', marginTop: '2px', lineHeight: 1.4 }}>
-                      Instant confirmation via Razorpay. Pay with <strong>UPI (GPay / PhonePe / Paytm)</strong>, Cards, or NetBanking.
-                    </p>
-                  </div>
-
-                  {/* Option 2: Cash on Delivery with ₹200 Advance */}
-                  <div
-                    onClick={() => setPaymentMode('COD')}
-                    style={{
-                      backgroundColor: paymentMode === 'COD' ? '#FFFDF8' : '#FAF7F2',
-                      borderRadius: '12px',
-                      padding: '14px 16px',
-                      border: paymentMode === 'COD' ? '2px solid #520612' : '1px solid #D4C9BC',
-                      cursor: 'pointer',
-                      transition: 'all 0.2s ease',
-                      boxShadow: paymentMode === 'COD' ? '0 2px 8px rgba(82,6,18,0.08)' : 'none'
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <div style={{
-                          width: '18px',
-                          height: '18px',
-                          borderRadius: '50%',
-                          border: paymentMode === 'COD' ? '5px solid #520612' : '2px solid #8E857C',
-                          backgroundColor: '#FFFFFF'
-                        }} />
-                        <div>
-                          <span style={{ fontSize: '0.90rem', fontWeight: 700, color: '#520612' }}>
-                            Cash on Delivery
-                          </span>
-                          <span style={{ display: 'block', fontSize: '0.78rem', color: '#7D5C1E', fontWeight: 700 }}>
-                            Pay ₹{codAdvance} now + remaining ₹{codRemaining.toLocaleString('en-IN')} on delivery
-                          </span>
-                        </div>
-                      </div>
-                      <span style={{
-                        backgroundColor: '#FEF3C7',
-                        color: '#92400E',
-                        fontSize: '0.68rem',
-                        fontWeight: 700,
-                        padding: '2px 8px',
-                        borderRadius: '9999px',
-                        border: '1px solid #FCD34D'
-                      }}>
-                        COD AVAILABLE
-                      </span>
-                    </div>
-
-                    <div style={{
-                      backgroundColor: '#F5E8C7',
-                      border: '1px solid #C5A059',
-                      borderRadius: '8px',
-                      padding: '8px 12px',
-                      marginLeft: '28px',
-                      marginTop: '8px'
-                    }}>
-                      <p style={{ fontSize: '0.75rem', fontWeight: 700, color: '#520612', margin: 0 }}>
-                        ⚠️ ₹200 advance payment required. Remaining amount payable on delivery.
-                      </p>
-                      <p style={{ fontSize: '0.72rem', color: '#6B635B', margin: '4px 0 0', lineHeight: 1.4 }}>
-                        {total <= 200
-                          ? `Since order total is ₹${total}, pay ₹${codAdvance} online to confirm.`
-                          : `Pay ₹${codAdvance} online now via Razorpay to confirm order booking. The remaining ₹${codRemaining.toLocaleString('en-IN')} is to be paid to the courier agent in cash/UPI upon doorstep delivery.`}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Order Summary & Place Button */}
-                  <div style={{ marginTop: '18px', borderTop: '1px solid #E8E2D9', paddingTop: '16px' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', color: '#6B635B', marginBottom: '4px' }}>
-                      <span>Subtotal ({cart.reduce((s, i) => s + i.quantity, 0)} items):</span>
-                      <span>₹{subtotal.toLocaleString('en-IN')}</span>
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', color: '#166534', fontWeight: 600, marginBottom: '8px' }}>
-                      <span>Insured Express Shipping:</span>
-                      <span>FREE</span>
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '1.05rem', fontWeight: 700, color: '#520612', marginBottom: '10px' }}>
-                      <span>Total Order Value:</span>
-                      <span>₹{total.toLocaleString('en-IN')}</span>
-                    </div>
-
-                    {/* Breakdown for COD */}
-                    {paymentMode === 'COD' && (
-                      <div style={{
-                        backgroundColor: '#FAF7F2',
-                        border: '1px dashed #C5A059',
-                        borderRadius: '8px',
-                        padding: '10px 12px',
-                        marginBottom: '16px',
-                        fontSize: '0.80rem'
-                      }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', color: '#520612', fontWeight: 700, marginBottom: '4px' }}>
-                          <span>Online Advance Payable Now:</span>
-                          <span>₹{codAdvance.toLocaleString('en-IN')}</span>
-                        </div>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', color: '#7D5C1E', fontWeight: 700 }}>
-                          <span>Cash on Delivery (Pay at Doorstep):</span>
-                          <span>₹{codRemaining.toLocaleString('en-IN')}</span>
-                        </div>
-                      </div>
-                    )}
-
-                    {pendingOrderInfo && orderError ? (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                        <button
-                          type="button"
-                          onClick={handleRetryPayment}
-                          disabled={submitting || verifying}
-                          className="btn-gold"
-                          style={{
-                            width: '100%',
-                            padding: '14px',
-                            fontSize: '0.94rem',
-                            boxShadow: '0 4px 16px rgba(197, 160, 89, 0.35)',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            gap: '8px'
-                          }}
-                        >
-                          <RefreshCw size={16} /> RETRY PAYMENT (₹{(pendingOrderInfo.payableAmount || payableNow).toLocaleString('en-IN')})
-                        </button>
-                        <button
-                          type="submit"
-                          disabled={submitting || verifying}
-                          className="btn-outline"
-                          style={{ width: '100%', padding: '10px', fontSize: '0.82rem' }}
-                        >
-                          Re-initiate Order & Pay
-                        </button>
-                      </div>
-                    ) : (
-                      <div>
-                        <button
-                          type="submit"
-                          disabled={submitting || verifying}
-                          className="btn-maroon"
-                          style={{
-                            width: '100%',
-                            padding: '14px',
-                            fontSize: '0.94rem',
-                            boxShadow: '0 4px 16px rgba(82, 6, 18, 0.25)',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            gap: '8px'
-                          }}
-                        >
-                          {verifying ? (
-                            <>
-                              <Loader2 size={16} className="animate-spin" /> Verifying Razorpay Payment...
-                            </>
-                          ) : submitting ? (
-                            <>
-                              <Loader2 size={16} className="animate-spin" /> Opening Razorpay Gateway...
-                            </>
-                          ) : paymentMode === 'COD' ? (
-                            <>
-                              <Lock size={15} /> PAY ₹{codAdvance} ADVANCE VIA RAZORPAY
-                            </>
-                          ) : (
-                            <>
-                              <Lock size={15} /> PROCEED TO PAY ₹{total.toLocaleString('en-IN')}
-                            </>
-                          )}
-                        </button>
-
-                        {paymentMode === 'COD' && (
-                          <p style={{ fontSize: '0.72rem', color: '#7D5C1E', textAlign: 'center', marginTop: '6px', fontWeight: 600 }}>
-                            Remaining ₹{codRemaining.toLocaleString('en-IN')} to be collected on delivery in cash/UPI.
-                          </p>
-                        )}
-                      </div>
-                    )}
-
-                    <p style={{ fontSize: '0.70rem', color: '#8E857C', textAlign: 'center', marginTop: '10px' }}>
-                      🔒 256-Bit Bank-grade Encryption. 100% Insured Delivery with Transit Guarantee.
-                    </p>
-                  </div>
-                </div>
-              );
-            })()}
           </div>
+
+          <button
+            type="submit"
+            className="btn-maroon"
+            style={{
+              width: '100%',
+              minHeight: '50px',
+              fontSize: '0.94rem',
+              fontWeight: 700,
+              boxShadow: '0 6px 18px rgba(82, 6, 18, 0.25)'
+            }}
+          >
+            Continue to Payment <ArrowRight size={17} aria-hidden="true" />
+          </button>
         </form>
-      </div>
+      )}
+
+      {/* STEP 2: SELECT PAYMENT METHOD */}
+      {step === 'payment' && (
+        <form onSubmit={handleSubmitOrder}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '20px' }}>
+            {/* Option 1: Pay Online */}
+            <label
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '14px',
+                backgroundColor: paymentMode === 'ONLINE' ? '#FBF5F8' : '#FFFFFF',
+                border: paymentMode === 'ONLINE' ? '2px solid #520612' : '1px solid #EDE6DC',
+                borderRadius: '16px',
+                padding: '16px',
+                cursor: 'pointer'
+              }}
+            >
+              <input
+                type="radio"
+                name="payment_mode"
+                value="ONLINE"
+                checked={paymentMode === 'ONLINE'}
+                onChange={() => setPaymentMode('ONLINE')}
+                style={{ accentColor: '#520612', width: '18px', height: '18px', flexShrink: 0 }}
+              />
+              <CreditCard size={22} color="#3A0610" style={{ flexShrink: 0 }} aria-hidden="true" />
+              <div style={{ flex: 1 }}>
+                <span style={{ display: 'block', fontSize: '0.94rem', fontWeight: 800, color: '#1F1A17' }}>
+                  Pay Online
+                </span>
+                <span style={{ display: 'block', fontSize: '0.78rem', color: '#6B635B', marginTop: '2px' }}>
+                  UPI, Cards, Net Banking
+                </span>
+              </div>
+            </label>
+
+            {/* Option 2: Cash on Delivery */}
+            <label
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '14px',
+                backgroundColor: paymentMode === 'COD' ? '#FBF5F8' : '#FFFFFF',
+                border: paymentMode === 'COD' ? '2px solid #520612' : '1px solid #EDE6DC',
+                borderRadius: '16px',
+                padding: '16px',
+                cursor: 'pointer'
+              }}
+            >
+              <input
+                type="radio"
+                name="payment_mode"
+                value="COD"
+                checked={paymentMode === 'COD'}
+                onChange={() => setPaymentMode('COD')}
+                style={{ accentColor: '#520612', width: '18px', height: '18px', flexShrink: 0 }}
+              />
+              <Banknote size={22} color="#3A0610" style={{ flexShrink: 0 }} aria-hidden="true" />
+              <div style={{ flex: 1 }}>
+                <span style={{ display: 'block', fontSize: '0.94rem', fontWeight: 800, color: '#1F1A17' }}>
+                  Cash on Delivery
+                </span>
+                <span style={{ display: 'block', fontSize: '0.78rem', color: '#6B635B', marginTop: '2px' }}>
+                  Pay ₹{codAdvance} now, rest on delivery
+                </span>
+              </div>
+            </label>
+          </div>
+
+          {/* Simple Amount Summary */}
+          <div
+            style={{
+              borderTop: '1px solid #E8E2D9',
+              borderBottom: '1px solid #E8E2D9',
+              padding: '14px 4px',
+              marginBottom: '20px'
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+              <span style={{ fontSize: '0.94rem', fontWeight: 700, color: '#1F1A17' }}>Total Amount</span>
+              <span style={{ fontSize: '1.15rem', fontWeight: 800, color: '#520612' }}>
+                ₹{total.toLocaleString('en-IN')}
+              </span>
+            </div>
+            {paymentMode === 'COD' && codRemaining > 0 && (
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', color: '#6B635B', marginTop: '6px' }}>
+                <span>Payable now (₹{codAdvance}) + On delivery (₹{codRemaining.toLocaleString('en-IN')})</span>
+              </div>
+            )}
+          </div>
+
+          {/* Action CTA */}
+          {pendingOrderInfo && orderError ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <button
+                type="button"
+                onClick={handleRetryPayment}
+                disabled={submitting || verifying}
+                className="btn-maroon"
+                style={{ width: '100%', minHeight: '50px', fontSize: '0.94rem', fontWeight: 700 }}
+              >
+                <RefreshCw size={16} aria-hidden="true" /> Retry Payment (₹{(pendingOrderInfo.payableAmount || payableNow).toLocaleString('en-IN')})
+              </button>
+              <button
+                type="submit"
+                disabled={submitting || verifying}
+                className="btn-outline"
+                style={{ width: '100%', minHeight: '44px', fontSize: '0.84rem' }}
+              >
+                Start New Payment Session
+              </button>
+            </div>
+          ) : (
+            <button
+              type="submit"
+              disabled={submitting || verifying}
+              className="btn-maroon"
+              style={{
+                width: '100%',
+                minHeight: '50px',
+                fontSize: '0.96rem',
+                fontWeight: 700,
+                boxShadow: '0 6px 18px rgba(82, 6, 18, 0.25)'
+              }}
+            >
+              {verifying ? (
+                <>
+                  <Loader2 size={16} className="animate-spin" aria-hidden="true" /> Verifying Payment...
+                </>
+              ) : submitting ? (
+                <>
+                  <Loader2 size={16} className="animate-spin" aria-hidden="true" /> Opening Payment...
+                </>
+              ) : (
+                <>
+                  <Lock size={16} aria-hidden="true" /> Pay ₹{payableNow.toLocaleString('en-IN')}
+                </>
+              )}
+            </button>
+          )}
+        </form>
+      )}
     </div>
   );
 }

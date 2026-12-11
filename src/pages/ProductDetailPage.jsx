@@ -5,33 +5,35 @@ import ProductCard from '../components/ProductCard';
 import ReviewsSection from '../components/ReviewsSection';
 import { productService } from '../services/api';
 import { useCart } from '../context/CartContext';
+import { useWishlist } from '../context/WishlistContext';
 import {
   Star,
   Share2,
   Minus,
   Plus,
   ShoppingBag,
-  Truck,
-  ShieldCheck,
   ChevronDown,
-  ChevronRight,
   ArrowLeft,
   Sparkles,
-  Check
+  Check,
+  Heart,
+  ShieldCheck,
+  Gem
 } from 'lucide-react';
 import { WhatsAppIcon } from '../components/Icons';
 
 export default function ProductDetailPage({ settings = {} }) {
   const { identifier } = useParams();
   const navigate = useNavigate();
-  const { addToCart } = useCart();
+  const { addToCart, showToast } = useCart();
+  const { isWishlisted, toggleWishlist } = useWishlist();
 
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [quantity, setQuantity] = useState(1);
-  const [isDetailsOpen, setIsDetailsOpen] = useState(true);
-  const [copyNotification, setCopyNotification] = useState('');
+  const [isDetailsOpen, setIsDetailsOpen] = useState(false);
+  const [isAdded, setIsAdded] = useState(false);
 
   const fetchProduct = async () => {
     setLoading(true);
@@ -41,7 +43,7 @@ export default function ProductDetailPage({ settings = {} }) {
       if (res.data?.product) {
         setProduct(res.data.product);
       }
-    } catch (err) {
+    } catch {
       setError('Product not found or has been removed.');
     } finally {
       setLoading(false);
@@ -50,10 +52,9 @@ export default function ProductDetailPage({ settings = {} }) {
 
   useEffect(() => {
     fetchProduct();
+    setQuantity(1);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [identifier]);
-
-  const [isAdded, setIsAdded] = useState(false);
 
   const handleAddToCart = () => {
     if (product && !product.is_out_of_stock) {
@@ -74,22 +75,22 @@ export default function ProductDetailPage({ settings = {} }) {
     if (navigator.share) {
       navigator.share({
         title: `${product.name} | Golden Zone`,
-        text: `Check out this 1 gram gold-plated ${product.name} at Golden Zone!`,
+        text: `Check out ${product.name} at Golden Zone!`,
         url: window.location.href
       }).catch(() => {});
-    } else {
+    } else if (navigator.clipboard) {
       navigator.clipboard.writeText(window.location.href);
-      setCopyNotification('Product link copied to clipboard!');
-      setTimeout(() => setCopyNotification(''), 2500);
+      showToast('Product link copied to clipboard!');
     }
   };
 
   if (loading) {
     return (
-      <div style={{ maxWidth: '600px', margin: '0 auto', padding: '24px 16px', textAlign: 'center' }}>
-        <div className="skeleton" style={{ width: '100%', paddingTop: '100%', borderRadius: '16px', marginBottom: '20px' }} />
-        <div className="skeleton" style={{ width: '70%', height: '24px', margin: '0 auto 12px' }} />
-        <div className="skeleton" style={{ width: '40%', height: '20px', margin: '0 auto' }} />
+      <div style={{ maxWidth: '720px', margin: '0 auto', padding: '24px 16px' }}>
+        <div className="skeleton" style={{ width: '100%', aspectRatio: '1 / 0.92', borderRadius: '20px', marginBottom: '20px' }} />
+        <div className="skeleton" style={{ width: '68%', height: '26px', marginBottom: '10px' }} />
+        <div className="skeleton" style={{ width: '42%', height: '22px', marginBottom: '16px' }} />
+        <div className="skeleton" style={{ width: '100%', height: '48px', borderRadius: '9999px' }} />
       </div>
     );
   }
@@ -97,9 +98,9 @@ export default function ProductDetailPage({ settings = {} }) {
   if (error || !product) {
     return (
       <div style={{ maxWidth: '600px', margin: '60px auto', padding: '0 16px', textAlign: 'center' }}>
-        <h2 style={{ fontFamily: '"Plus Jakarta Sans", system-ui, -apple-system, sans-serif', color: '#520612', marginBottom: '8px' }}>
+        <h1 style={{ fontSize: '1.4rem', color: '#520612', fontWeight: 800, marginBottom: '8px' }}>
           Product Not Found
-        </h2>
+        </h1>
         <p style={{ color: '#6B635B', marginBottom: '20px', fontSize: '0.88rem' }}>
           {error || 'This jewellery piece is unavailable.'}
         </p>
@@ -112,63 +113,71 @@ export default function ProductDetailPage({ settings = {} }) {
 
   const isOutOfStock = Boolean(product.is_out_of_stock);
   const discountPercent = product.discount_percentage || 0;
+  const wishlisted = isWishlisted(product.id);
+  const reviewCount = Number(product.review_count || 0);
 
   return (
-    <div style={{ maxWidth: '800px', margin: '0 auto', padding: '12px 14px 48px' }}>
-      {/* Back Button */}
-      <button
-        onClick={() => navigate(-1)}
-        style={{
-          background: 'none',
-          border: 'none',
-          color: '#520612',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '4px',
-          fontSize: '0.80rem',
-          fontWeight: 600,
-          cursor: 'pointer',
-          marginBottom: '12px',
-          padding: '4px 0'
-        }}
-      >
-        <ArrowLeft size={16} /> Back
-      </button>
+    <div style={{ maxWidth: '780px', margin: '0 auto', padding: '12px 14px 52px' }}>
+      {/* Top Action Bar */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
+        <button
+          type="button"
+          onClick={() => navigate(-1)}
+          style={{
+            background: 'none',
+            border: 'none',
+            color: '#3A0610',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '6px',
+            fontSize: '0.84rem',
+            fontWeight: 700,
+            cursor: 'pointer',
+            padding: '6px 0'
+          }}
+        >
+          <ArrowLeft size={18} aria-hidden="true" /> Back
+        </button>
 
-      {/* 1. Product Image Carousel with Thumbnails & Swipe */}
-      <ProductGallery images={product.images} productName={product.name} />
+        <button
+          type="button"
+          onClick={handleShare}
+          aria-label="Share product"
+          style={{
+            background: '#FFFFFF',
+            border: '1px solid #EDE6DC',
+            borderRadius: '50%',
+            width: '36px',
+            height: '36px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+            color: '#520612'
+          }}
+        >
+          <Share2 size={16} aria-hidden="true" />
+        </button>
+      </div>
 
-      {/* 2. Title & Ratings Bar */}
-      <div style={{ marginTop: '16px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}>
-          <div>
-            <span style={{
-              fontSize: '0.70rem',
-              fontWeight: 700,
-              color: '#C5A059',
-              textTransform: 'uppercase',
-              letterSpacing: '0.06em'
-            }}>
-              1 Gram Gold-Plated {product.category_name}
-            </span>
-            <h1 style={{
-              fontFamily: '"Plus Jakarta Sans", system-ui, -apple-system, sans-serif',
-              fontSize: 'clamp(1.2rem, 4vw, 1.5rem)',
-              color: '#1F1A17',
-              fontWeight: 700,
-              lineHeight: 1.25,
-              marginTop: '2px'
-            }}>
-              {product.name}
-            </h1>
-          </div>
-
+      {/* 1. Gallery with Wishlist Heart Overlay */}
+      <ProductGallery
+        images={product.images}
+        productName={product.name}
+        overlayTopRight={
           <button
-            onClick={handleShare}
-            aria-label="Share product"
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              const added = toggleWishlist(product);
+              showToast(added ? 'Saved to your wishlist' : 'Removed from wishlist');
+            }}
+            aria-label={wishlisted ? 'Remove from wishlist' : 'Save to wishlist'}
+            aria-pressed={wishlisted}
             style={{
-              background: '#FAF7F2',
-              border: '1px solid #D4C9BC',
+              backgroundColor: 'rgba(255, 255, 255, 0.92)',
+              color: wishlisted ? '#E11D48' : '#520612',
+              border: '1px solid rgba(232, 226, 217, 0.9)',
               borderRadius: '50%',
               width: '36px',
               height: '36px',
@@ -176,66 +185,75 @@ export default function ProductDetailPage({ settings = {} }) {
               alignItems: 'center',
               justifyContent: 'center',
               cursor: 'pointer',
-              color: '#520612',
-              flexShrink: 0
+              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)'
             }}
           >
-            <Share2 size={16} />
+            <Heart size={16} fill={wishlisted ? '#E11D48' : 'none'} aria-hidden="true" />
           </button>
-        </div>
+        }
+      />
 
-        {copyNotification && (
-          <p style={{ fontSize: '0.74rem', color: '#166534', fontWeight: 600, marginTop: '4px' }}>
-            ✓ {copyNotification}
-          </p>
-        )}
+      {/* 2. Title & Rating */}
+      <div style={{ marginTop: '16px' }}>
+        <h1
+          style={{
+            fontSize: 'clamp(1.25rem, 4vw, 1.55rem)',
+            color: '#1F1A17',
+            fontWeight: 800,
+            lineHeight: 1.25
+          }}
+        >
+          {product.name}
+        </h1>
 
-        {/* Stars and Reviews count */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '6px' }}>
-          <div style={{ display: 'flex', color: '#EAB308', gap: '2px' }}>
-            {[...Array(5)].map((_, i) => (
-              <Star key={i} size={14} fill="#EAB308" />
-            ))}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '6px', flexWrap: 'wrap' }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+            <Star size={14} fill="#EAB308" color="#EAB308" aria-hidden="true" />
+            <span style={{ fontSize: '0.80rem', fontWeight: 700, color: '#1F1A17' }}>
+              {product.average_rating || '4.9'}
+            </span>
           </div>
-          <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#1F1A17' }}>
-            {product.average_rating || '4.9'}
+          <span style={{ fontSize: '0.78rem', color: '#8E857C' }}>
+            ({reviewCount} {reviewCount === 1 ? 'review' : 'reviews'})
           </span>
-          <span style={{ fontSize: '0.76rem', color: '#8E857C' }}>
-            ({product.review_count || 120}+ reviews)
+          <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#C5A059', textTransform: 'uppercase' }}>
+            • {product.category_name}
           </span>
         </div>
       </div>
 
-      {/* 3. Price & Discount Presentation */}
-      <div style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: '10px',
-        margin: '14px 0 16px',
-        padding: '10px 14px',
-        backgroundColor: '#FFFFFF',
-        borderRadius: '10px',
-        border: '1px solid #E8E2D9'
-      }}>
-        <span style={{ fontSize: '1.35rem', fontWeight: 700, color: '#520612' }}>
-          ₹{product.discounted_price?.toLocaleString('en-IN')}
+      {/* 3. Price Row */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '10px',
+          marginTop: '12px',
+          marginBottom: '10px',
+          flexWrap: 'wrap'
+        }}
+      >
+        <span style={{ fontSize: '1.45rem', fontWeight: 800, color: '#520612' }}>
+          ₹{Number(product.discounted_price || 0).toLocaleString('en-IN')}
         </span>
 
         {product.regular_price > product.discounted_price && (
-          <span style={{ fontSize: '0.90rem', color: '#8E857C', textDecoration: 'line-through' }}>
-            ₹{product.regular_price?.toLocaleString('en-IN')}
+          <span style={{ fontSize: '0.94rem', color: '#8E857C', textDecoration: 'line-through' }}>
+            ₹{Number(product.regular_price || 0).toLocaleString('en-IN')}
           </span>
         )}
 
         {discountPercent > 0 && (
-          <span style={{
-            backgroundColor: '#520612',
-            color: '#FFFFFF',
-            fontSize: '0.72rem',
-            fontWeight: 700,
-            padding: '3px 8px',
-            borderRadius: '4px'
-          }}>
+          <span
+            style={{
+              backgroundColor: '#E0644B',
+              color: '#FFFFFF',
+              fontSize: '0.70rem',
+              fontWeight: 800,
+              padding: '3px 9px',
+              borderRadius: '9999px'
+            }}
+          >
             {discountPercent}% OFF
           </span>
         )}
@@ -244,117 +262,141 @@ export default function ProductDetailPage({ settings = {} }) {
           {isOutOfStock ? (
             <span className="badge-stock-out">OUT OF STOCK</span>
           ) : (
-            <span style={{
-              backgroundColor: '#DCFCE7',
-              color: '#166534',
-              fontSize: '0.72rem',
-              fontWeight: 700,
-              padding: '3px 8px',
-              borderRadius: '4px'
-            }}>
+            <span
+              style={{
+                backgroundColor: '#DCFCE7',
+                color: '#166534',
+                fontSize: '0.70rem',
+                fontWeight: 700,
+                padding: '3px 9px',
+                borderRadius: '9999px'
+              }}
+            >
               IN STOCK
             </span>
           )}
         </div>
       </div>
 
-      {/* 4. Quantity Selector */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '18px' }}>
-        <span style={{ fontSize: '0.82rem', fontWeight: 600, color: '#1F1A17' }}>
-          Quantity:
-        </span>
-        <div style={{
-          display: 'flex',
-          alignItems: 'center',
-          backgroundColor: '#FFFFFF',
-          border: '1px solid #D4C9BC',
-          borderRadius: '9999px',
-          overflow: 'hidden'
-        }}>
+      {/* Short Description */}
+      <p style={{ fontSize: '0.84rem', color: '#4B433E', lineHeight: 1.55, marginBottom: '14px' }}>
+        {product.description ||
+          'Thoughtfully designed 1 gram gold-plated jewellery crafted with a rich finish for everyday and festive occasions.'}
+      </p>
+
+      {/* 4. 3 Feature Badges Row matching reference */}
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+          gap: '8px',
+          marginBottom: '16px'
+        }}
+      >
+        <div
+          style={{
+            backgroundColor: '#FFFFFF',
+            border: '1px solid #EDE6DC',
+            borderRadius: '12px',
+            padding: '10px 6px',
+            textAlign: 'center'
+          }}
+        >
+          <Sparkles size={16} color="#520612" style={{ margin: '0 auto 4px' }} aria-hidden="true" />
+          <p style={{ fontSize: '0.70rem', fontWeight: 700, color: '#1F1A17' }}>Anti Tarnish</p>
+        </div>
+        <div
+          style={{
+            backgroundColor: '#FFFFFF',
+            border: '1px solid #EDE6DC',
+            borderRadius: '12px',
+            padding: '10px 6px',
+            textAlign: 'center'
+          }}
+        >
+          <ShieldCheck size={16} color="#520612" style={{ margin: '0 auto 4px' }} aria-hidden="true" />
+          <p style={{ fontSize: '0.70rem', fontWeight: 700, color: '#1F1A17' }}>Skin Friendly</p>
+        </div>
+        <div
+          style={{
+            backgroundColor: '#FFFFFF',
+            border: '1px solid #EDE6DC',
+            borderRadius: '12px',
+            padding: '10px 6px',
+            textAlign: 'center'
+          }}
+        >
+          <Gem size={16} color="#520612" style={{ margin: '0 auto 4px' }} aria-hidden="true" />
+          <p style={{ fontSize: '0.70rem', fontWeight: 700, color: '#1F1A17' }}>Premium Finish</p>
+        </div>
+      </div>
+
+      {/* 5. Quantity Selector */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '16px' }}>
+        <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#1F1A17' }}>Quantity</span>
+        <div
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            backgroundColor: '#FFFFFF',
+            border: '1px solid #DED5CA',
+            borderRadius: '9999px',
+            padding: '2px'
+          }}
+        >
           <button
+            type="button"
+            aria-label="Decrease quantity"
             onClick={() => setQuantity((q) => Math.max(1, q - 1))}
             disabled={isOutOfStock}
             style={{
               border: 'none',
               background: 'transparent',
-              padding: '6px 12px',
+              padding: '7px 12px',
               cursor: 'pointer',
               color: '#520612',
               display: 'flex',
               alignItems: 'center'
             }}
           >
-            <Minus size={14} />
+            <Minus size={14} aria-hidden="true" />
           </button>
-          <span style={{
-            minWidth: '28px',
-            textAlign: 'center',
-            fontSize: '0.86rem',
-            fontWeight: 700,
-            color: '#1F1A17'
-          }}>
+          <span style={{ minWidth: '28px', textAlign: 'center', fontSize: '0.88rem', fontWeight: 800, color: '#1F1A17' }}>
             {quantity}
           </span>
           <button
+            type="button"
+            aria-label="Increase quantity"
             onClick={() => setQuantity((q) => Math.min(20, q + 1))}
             disabled={isOutOfStock}
             style={{
               border: 'none',
               background: 'transparent',
-              padding: '6px 12px',
+              padding: '7px 12px',
               cursor: 'pointer',
               color: '#520612',
               display: 'flex',
               alignItems: 'center'
             }}
           >
-            <Plus size={14} />
+            <Plus size={14} aria-hidden="true" />
           </button>
         </div>
       </div>
 
-      {/* 5. CTA Buttons: ADD TO CART & BUY NOW COD */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '20px' }}>
+      {/* 6. Primary CTAs: Add to Cart + Buy Now */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '22px' }}>
         <button
+          type="button"
           onClick={handleAddToCart}
           disabled={isOutOfStock}
           style={{
             width: '100%',
-            backgroundColor: isAdded ? '#F0FDF4' : 'transparent',
-            border: isAdded ? '1.5px solid #16A34A' : '1.5px solid #520612',
-            color: isOutOfStock ? '#8E857C' : (isAdded ? '#16A34A' : '#520612'),
-            padding: '13px',
-            borderRadius: '9999px',
-            fontSize: '0.90rem',
-            fontWeight: 700,
-            cursor: isOutOfStock ? 'not-allowed' : 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '8px',
-            transition: 'all 0.2s ease'
-          }}
-        >
-          {isAdded ? (
-            <>
-              <Check size={18} strokeWidth={2.5} /> ADDED TO BAG
-            </>
-          ) : (
-            <>
-              <ShoppingBag size={18} /> ADD TO CART
-            </>
-          )}
-        </button>
-
-        <button
-          onClick={handleBuyNow}
-          disabled={isOutOfStock}
-          style={{
-            width: '100%',
-            backgroundColor: isOutOfStock ? '#D4C9BC' : '#520612',
+            minHeight: '48px',
+            backgroundColor: isOutOfStock ? '#D4C9BC' : isAdded ? '#16A34A' : '#520612',
             color: '#FFFFFF',
             border: 'none',
-            padding: '14px',
+            padding: '13px 20px',
             borderRadius: '9999px',
             fontSize: '0.92rem',
             fontWeight: 700,
@@ -363,43 +405,55 @@ export default function ProductDetailPage({ settings = {} }) {
             alignItems: 'center',
             justifyContent: 'center',
             gap: '8px',
-            boxShadow: '0 4px 14px rgba(82, 6, 18, 0.25)'
+            boxShadow: isOutOfStock ? 'none' : '0 6px 16px rgba(82, 6, 18, 0.22)'
           }}
         >
-          <span>INSTANT BUY NOW</span>
-          <ChevronRight size={18} />
+          {isAdded ? (
+            <>
+              <Check size={18} strokeWidth={2.5} aria-hidden="true" /> Added to Bag
+            </>
+          ) : (
+            <>
+              <ShoppingBag size={18} aria-hidden="true" /> Add to Cart
+            </>
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={handleBuyNow}
+          disabled={isOutOfStock}
+          style={{
+            width: '100%',
+            minHeight: '48px',
+            backgroundColor: '#FFFFFF',
+            color: isOutOfStock ? '#8E857C' : '#3A0610',
+            border: '1.5px solid #DED5CA',
+            padding: '13px 20px',
+            borderRadius: '9999px',
+            fontSize: '0.92rem',
+            fontWeight: 700,
+            cursor: isOutOfStock ? 'not-allowed' : 'pointer'
+          }}
+        >
+          Buy Now
         </button>
       </div>
 
-      {/* 6. Delivery Information Strip */}
-      <div style={{
-        backgroundColor: '#FFFFFF',
-        border: '1px solid #E8E2D9',
-        borderRadius: '12px',
-        padding: '14px 16px',
-        marginBottom: '20px'
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
-          <Truck size={18} color="#C5A059" />
-          <span style={{ fontSize: '0.82rem', fontWeight: 600, color: '#1F1A17' }}>
-            Fast Insured Delivery Across India
-          </span>
-        </div>
-        <p style={{ fontSize: '0.76rem', color: '#6B635B', marginLeft: '28px' }}>
-          Orders are dispatched within 24 hours. 100% secure online payment via Razorpay.
-        </p>
-      </div>
-
-      {/* 7. Product Description Accordion */}
-      <div style={{
-        backgroundColor: '#FFFFFF',
-        border: '1px solid #E8E2D9',
-        borderRadius: '12px',
-        overflow: 'hidden',
-        marginBottom: '24px'
-      }}>
+      {/* 7. Product Details & Specifications Accordion */}
+      <div
+        style={{
+          backgroundColor: '#FFFFFF',
+          border: '1px solid #EDE6DC',
+          borderRadius: '14px',
+          overflow: 'hidden',
+          marginBottom: '20px'
+        }}
+      >
         <button
+          type="button"
           onClick={() => setIsDetailsOpen(!isDetailsOpen)}
+          aria-expanded={isDetailsOpen}
           style={{
             width: '100%',
             padding: '14px 16px',
@@ -412,8 +466,8 @@ export default function ProductDetailPage({ settings = {} }) {
             textAlign: 'left'
           }}
         >
-          <span style={{ fontFamily: '"Plus Jakarta Sans", system-ui, -apple-system, sans-serif', fontSize: '0.98rem', fontWeight: 700, color: '#520612' }}>
-            PRODUCT DETAILS & SPECIFICATIONS
+          <span style={{ fontSize: '0.90rem', fontWeight: 700, color: '#520612' }}>
+            Product Details & Specifications
           </span>
           <ChevronDown
             size={18}
@@ -422,41 +476,39 @@ export default function ProductDetailPage({ settings = {} }) {
               transform: isDetailsOpen ? 'rotate(180deg)' : 'rotate(0deg)',
               transition: 'transform 0.2s'
             }}
+            aria-hidden="true"
           />
         </button>
 
         {isDetailsOpen && (
-          <div style={{
-            padding: '0 16px 16px',
-            fontSize: '0.82rem',
-            color: '#1F1A17',
-            lineHeight: 1.6,
-            borderTop: '1px solid #F3ECE1',
-            paddingTop: '12px'
-          }}>
-            <p style={{ marginBottom: '12px' }}>
-              {product.description ||
-                'Designed for everyday styling, this 1 gram gold-plated piece combines a classic look with a lightweight and versatile design.'}
-            </p>
-
+          <div
+            style={{
+              padding: '12px 16px 16px',
+              fontSize: '0.82rem',
+              color: '#1F1A17',
+              lineHeight: 1.6,
+              borderTop: '1px solid #F3ECE1'
+            }}
+          >
             <ul style={{ paddingLeft: '18px', display: 'flex', flexDirection: 'column', gap: '6px', color: '#4B433E' }}>
               <li><strong>Category:</strong> {product.category_name}</li>
               <li><strong>Plating:</strong> 1 Gram Gold Plating (High-Polish Gloss)</li>
               <li><strong>SKU:</strong> {product.sku}</li>
               <li><strong>Styling:</strong> Daily Wear, Festivals & Family Functions</li>
-              <li><strong>Care Advice:</strong> Keep away from direct perfumes, chlorinated water, and harsh chemicals to maintain shine.</li>
+              <li><strong>Care Advice:</strong> Keep away from direct perfumes, chlorinated water, and harsh chemicals.</li>
             </ul>
-
-            <div style={{
-              backgroundColor: '#FAF7F2',
-              border: '1px solid #E8E2D9',
-              borderRadius: '8px',
-              padding: '10px 12px',
-              marginTop: '14px',
-              fontSize: '0.74rem',
-              color: '#6B635B'
-            }}>
-              🛡️ <strong>Note on Gold Category:</strong> This product is imitation jewellery with 1 gram gold plating. It is not solid 22K/24K gold.
+            <div
+              style={{
+                backgroundColor: '#FAF7F2',
+                border: '1px solid #E8E2D9',
+                borderRadius: '10px',
+                padding: '10px 12px',
+                marginTop: '12px',
+                fontSize: '0.74rem',
+                color: '#6B635B'
+              }}
+            >
+              <strong>Transparency Note:</strong> This product is imitation jewellery with 1 gram gold plating (not solid 22K/24K gold).
             </div>
           </div>
         )}
@@ -465,43 +517,37 @@ export default function ProductDetailPage({ settings = {} }) {
       {/* 8. WhatsApp Quick Enquiry */}
       <div style={{ textAlign: 'center', marginBottom: '28px' }}>
         <a
-          href={`https://wa.me/${(settings.whatsapp_number || '919286129921').replace(/\D/g, '')}?text=${encodeURIComponent(`Hello, I want to inquire about "${product.name}" (SKU: ${product.sku}) on Golden Zone.`)}`}
+          href={`https://wa.me/${(settings.whatsapp_number || '919286129921').replace(/\D/g, '')}?text=${encodeURIComponent(
+            `Hello, I want to inquire about "${product.name}" (SKU: ${product.sku}) on Golden Zone.`
+          )}`}
           target="_blank"
           rel="noopener noreferrer"
           style={{
             display: 'inline-flex',
             alignItems: 'center',
             gap: '8px',
-            backgroundColor: '#25D366',
+            backgroundColor: '#16A34A',
             color: '#FFFFFF',
             padding: '10px 20px',
             borderRadius: '9999px',
             fontSize: '0.82rem',
-            fontWeight: 600,
+            fontWeight: 700,
             textDecoration: 'none'
           }}
         >
-          <WhatsAppIcon size={18} /> Have a Question? Chat on WhatsApp
+          <WhatsAppIcon size={17} /> Have a Question? Chat on WhatsApp
         </a>
       </div>
 
-      {/* 9. "You May Also Like" Recommended Slider */}
+      {/* 9. Related Products */}
       {product.related && product.related.length > 0 && (
-        <div style={{ marginTop: '24px', marginBottom: '32px' }}>
-          <h3 style={{ fontFamily: '"Plus Jakarta Sans", system-ui, -apple-system, sans-serif', fontSize: '1.25rem', color: '#520612', fontWeight: 700, marginBottom: '14px' }}>
+        <div style={{ marginBottom: '28px' }}>
+          <h2 style={{ fontSize: '1.15rem', color: '#520612', fontWeight: 800, marginBottom: '12px' }}>
             You May Also Like
-          </h3>
-          <div
-            className="no-scrollbar"
-            style={{
-              display: 'flex',
-              gap: '12px',
-              overflowX: 'auto',
-              paddingBottom: '8px'
-            }}
-          >
+          </h2>
+          <div className="no-scrollbar" style={{ display: 'flex', gap: '12px', overflowX: 'auto', paddingBottom: '6px' }}>
             {product.related.map((rel) => (
-              <div key={rel.id} style={{ width: '160px', flexShrink: 0 }}>
+              <div key={rel.id} style={{ width: '165px', flexShrink: 0 }}>
                 <ProductCard product={rel} />
               </div>
             ))}
@@ -509,12 +555,8 @@ export default function ProductDetailPage({ settings = {} }) {
         </div>
       )}
 
-      {/* 10. Customer Reviews Section */}
-      <ReviewsSection
-        reviews={product.reviews}
-        productId={product.id}
-        onReviewSubmitted={fetchProduct}
-      />
+      {/* 10. Customer Reviews */}
+      <ReviewsSection reviews={product.reviews} productId={product.id} onReviewSubmitted={fetchProduct} />
     </div>
   );
 }

@@ -1,39 +1,56 @@
 import React, { useState, useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useWishlist } from '../context/WishlistContext';
+import { useCart } from '../context/CartContext';
 import { orderService, authService } from '../services/api';
 import OrderTracker from '../components/OrderTracker';
-import { User, LogOut, Package, MapPin, Edit2, Save, CheckCircle2 } from 'lucide-react';
+import { WhatsAppIcon } from '../components/Icons';
+import {
+  LogOut,
+  Package,
+  MapPin,
+  Heart,
+  User,
+  ChevronRight,
+  Headphones,
+  Info,
+  Save,
+  CheckCircle2,
+  Trash2,
+  ShoppingBag
+} from 'lucide-react';
 
-export default function ProfilePage() {
+export default function ProfilePage({ settings = {} }) {
   const { user, isAuthenticated, logout, openAuthModal, updateUser } = useAuth();
+  const { wishlist, removeFromWishlist } = useWishlist();
+  const { addToCart } = useCart();
+  const navigate = useNavigate();
+
   const [orders, setOrders] = useState([]);
   const [loadingOrders, setLoadingOrders] = useState(true);
+  const [activePanel, setActivePanel] = useState('orders'); // 'address' | 'orders' | 'wishlist' | 'details'
 
-  // Profile Edit State
-  const [isEditing, setIsEditing] = useState(false);
+  // Form states
   const [fullName, setFullName] = useState(user?.full_name || '');
   const [secondaryMobile, setSecondaryMobile] = useState(user?.secondary_mobile || '');
   const [address, setAddress] = useState(user?.address || '');
-  const [state, setState] = useState(user?.state || '');
-  const [district, setDistrict] = useState(user?.district || '');
-  const [cityVillage, setCityVillage] = useState(user?.city || user?.village || '');
   const [pincode, setPincode] = useState(user?.pincode || '');
   const [saveMessage, setSaveMessage] = useState('');
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (user) {
-      setFullName(user.full_name || '');
+      setFullName(user.full_name && user.full_name !== 'Not Named' ? user.full_name : '');
       setSecondaryMobile(user.secondary_mobile || '');
       setAddress(user.address || '');
-      setState(user.state || '');
-      setDistrict(user.district || '');
-      setCityVillage(user.city || user.village || '');
       setPincode(user.pincode || '');
     }
   }, [user]);
 
   useEffect(() => {
     if (isAuthenticated) {
+      setLoadingOrders(true);
       orderService.getMyOrders()
         .then((res) => {
           setOrders(res.data?.orders || []);
@@ -45,14 +62,14 @@ export default function ProfilePage() {
 
   if (!isAuthenticated) {
     return (
-      <div style={{ maxWidth: '400px', margin: '60px auto', padding: '0 16px', textAlign: 'center' }}>
-        <h2 style={{ fontFamily: '"Plus Jakarta Sans", system-ui, -apple-system, sans-serif', color: '#520612', marginBottom: '8px' }}>
+      <div style={{ maxWidth: '420px', margin: '64px auto', padding: '0 16px', textAlign: 'center' }}>
+        <h1 style={{ fontSize: '1.35rem', color: '#520612', fontWeight: 800, marginBottom: '8px' }}>
           Customer Account
-        </h2>
+        </h1>
         <p style={{ color: '#6B635B', marginBottom: '20px', fontSize: '0.86rem' }}>
-          Please log in with your mobile number to manage delivery details and view orders.
+          Log in with your mobile number to view orders, saved address, and wishlist.
         </p>
-        <button onClick={openAuthModal} className="btn-maroon">
+        <button type="button" onClick={openAuthModal} className="btn-maroon" style={{ minHeight: '46px' }}>
           Login / Register
         </button>
       </div>
@@ -61,245 +78,520 @@ export default function ProfilePage() {
 
   const handleSaveProfile = async (e) => {
     e.preventDefault();
+    setSaving(true);
+    setSaveMessage('');
     try {
       const res = await authService.updateProfile({
         full_name: fullName.trim() || 'Not Named',
         secondary_mobile: secondaryMobile.trim() || null,
         address: address.trim() || null,
-        state: state.trim() || null,
-        district: district.trim() || null,
-        city: cityVillage.trim() || null,
-        village: cityVillage.trim() || null,
         pincode: pincode.trim() || null
       });
-
-      updateUser(res.data.customer);
-      setIsEditing(false);
-      setSaveMessage('Profile saved successfully!');
-      setTimeout(() => setSaveMessage(''), 3000);
+      if (res.data?.customer) {
+        updateUser(res.data.customer);
+        setSaveMessage('Account details saved!');
+        setTimeout(() => setSaveMessage(''), 3000);
+      }
     } catch (err) {
       console.error(err);
+    } finally {
+      setSaving(false);
     }
   };
 
+  const whatsappChatUrl =
+    settings.whatsapp_chat_url ||
+    `https://wa.me/${(settings.whatsapp_number || '919286129921').replace(/\D/g, '')}?text=Hello,%20I%20need%20help%20with%20my%20Golden%20Zone%20account.`;
+
+  const displayName = user?.full_name && user.full_name !== 'Not Named' ? user.full_name : 'Golden Zone Member';
+  const avatarInitial = displayName.charAt(0).toUpperCase();
+
+  const menuRows = [
+    { id: 'address', label: 'Saved Delivery Address', icon: MapPin },
+    { id: 'orders', label: `My Orders (${orders.length})`, icon: Package },
+    { id: 'wishlist', label: `My Wishlist (${wishlist.length})`, icon: Heart },
+    { id: 'details', label: 'Account Details', icon: User }
+  ];
+
   return (
-    <div style={{ maxWidth: '720px', margin: '0 auto', padding: '20px 14px 48px' }}>
-      {/* Profile Header Card */}
-      <div style={{
-        backgroundColor: '#FFFFFF',
-        borderRadius: '16px',
-        border: '1px solid #E8E2D9',
-        padding: '20px',
-        boxShadow: '0 2px 10px rgba(82, 6, 18, 0.04)',
-        marginBottom: '24px'
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <div style={{
-              width: '46px',
-              height: '46px',
+    <div style={{ maxWidth: '640px', margin: '0 auto', padding: '16px 14px 56px' }}>
+      {/* Maroon Profile Header Card matching reference */}
+      <div
+        style={{
+          background: 'linear-gradient(135deg, #520612 0%, #3E030C 100%)',
+          color: '#FFFFFF',
+          borderRadius: '18px',
+          padding: '18px 16px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '12px',
+          marginBottom: '16px',
+          boxShadow: '0 8px 20px rgba(82, 6, 18, 0.2)'
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+          <div
+            style={{
+              width: '48px',
+              height: '48px',
               borderRadius: '50%',
-              backgroundColor: '#520612',
+              backgroundColor: 'rgba(255, 255, 255, 0.16)',
+              border: '1.5px solid rgba(255, 255, 255, 0.35)',
               color: '#FFFFFF',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontWeight: 700,
-              fontSize: '1.1rem'
-            }}>
-              {user?.full_name?.charAt(0) || 'U'}
-            </div>
-            <div>
-              <h2 style={{ fontFamily: '"Plus Jakarta Sans", system-ui, -apple-system, sans-serif', fontSize: '1.2rem', color: '#1F1A17', fontWeight: 700 }}>
-                {user?.full_name || 'Not Named'}
-              </h2>
-              <p style={{ fontSize: '0.80rem', color: '#6B635B' }}>
-                +91 {user?.mobile_number}
-              </p>
-            </div>
-          </div>
-
-          <button
-            onClick={logout}
-            style={{
-              backgroundColor: '#FEF2F2',
-              border: '1px solid #FCA5A5',
-              color: '#991B1B',
-              padding: '6px 14px',
-              borderRadius: '9999px',
-              fontSize: '0.76rem',
-              fontWeight: 600,
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '4px'
+              fontWeight: 800,
+              fontSize: '1.15rem',
+              flexShrink: 0
             }}
           >
-            <LogOut size={14} /> Logout
-          </button>
+            {avatarInitial}
+          </div>
+          <div style={{ minWidth: 0 }}>
+            <h1 style={{ fontSize: '1.08rem', fontWeight: 800, color: '#FFFFFF', lineHeight: 1.2 }}>
+              {displayName}
+            </h1>
+            <p style={{ fontSize: '0.78rem', color: '#F3ECE1', opacity: 0.9, marginTop: '2px' }}>
+              +91 {user?.mobile_number}
+            </p>
+          </div>
         </div>
 
-        {saveMessage && (
-          <div style={{
+        <button
+          type="button"
+          onClick={() => {
+            logout();
+            navigate('/');
+          }}
+          style={{
+            backgroundColor: 'rgba(255, 255, 255, 0.14)',
+            border: '1px solid rgba(255, 255, 255, 0.28)',
+            color: '#FFFFFF',
+            padding: '7px 14px',
+            borderRadius: '9999px',
+            fontSize: '0.76rem',
+            fontWeight: 700,
+            cursor: 'pointer',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '6px',
+            flexShrink: 0
+          }}
+        >
+          <LogOut size={14} aria-hidden="true" /> Logout
+        </button>
+      </div>
+
+      {/* Menu List Card matching reference */}
+      <div
+        style={{
+          backgroundColor: '#FFFFFF',
+          borderRadius: '18px',
+          border: '1px solid #EDE6DC',
+          overflow: 'hidden',
+          marginBottom: '18px',
+          boxShadow: '0 2px 10px rgba(82, 6, 18, 0.03)'
+        }}
+      >
+        {menuRows.map((row, idx) => {
+          const Icon = row.icon;
+          const active = activePanel === row.id;
+          return (
+            <button
+              key={row.id}
+              type="button"
+              onClick={() => setActivePanel(active ? null : row.id)}
+              aria-expanded={active}
+              style={{
+                width: '100%',
+                background: active ? '#FBF7F9' : '#FFFFFF',
+                border: 'none',
+                borderBottom: idx === menuRows.length - 1 ? 'none' : '1px solid #F3ECE1',
+                padding: '15px 16px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                cursor: 'pointer',
+                textAlign: 'left',
+                color: '#1F1A17'
+              }}
+            >
+              <span style={{ display: 'flex', alignItems: 'center', gap: '12px', fontSize: '0.90rem', fontWeight: 700 }}>
+                <Icon size={18} color="#520612" aria-hidden="true" />
+                <span>{row.label}</span>
+              </span>
+              <ChevronRight
+                size={17}
+                color="#8E857C"
+                style={{ transform: active ? 'rotate(90deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }}
+                aria-hidden="true"
+              />
+            </button>
+          );
+        })}
+      </div>
+
+      {saveMessage && (
+        <div
+          role="status"
+          style={{
             backgroundColor: '#DCFCE7',
             border: '1px solid #86EFAC',
             color: '#166534',
-            fontSize: '0.78rem',
-            padding: '6px 12px',
-            borderRadius: '6px',
-            marginBottom: '12px',
+            fontSize: '0.80rem',
+            padding: '10px 14px',
+            borderRadius: '12px',
+            marginBottom: '16px',
             display: 'flex',
             alignItems: 'center',
-            gap: '6px'
-          }}>
-            <CheckCircle2 size={14} /> {saveMessage}
-          </div>
-        )}
+            gap: '8px',
+            fontWeight: 600
+          }}
+        >
+          <CheckCircle2 size={16} aria-hidden="true" /> {saveMessage}
+        </div>
+      )}
 
-        {/* Saved Delivery Address Info */}
-        <div style={{
-          backgroundColor: '#FAF7F2',
-          border: '1px solid #E8E2D9',
-          borderRadius: '12px',
-          padding: '14px',
-          fontSize: '0.82rem'
-        }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-            <span style={{ fontWeight: 700, color: '#520612', display: 'flex', alignItems: 'center', gap: '4px' }}>
-              <MapPin size={16} /> Saved Delivery Address
-            </span>
-            <button
-              onClick={() => setIsEditing(!isEditing)}
-              style={{
-                background: 'none',
-                border: 'none',
-                color: '#C5A059',
-                fontSize: '0.78rem',
-                fontWeight: 600,
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '4px'
-              }}
-            >
-              <Edit2 size={13} /> {isEditing ? 'Cancel' : 'Edit'}
-            </button>
-          </div>
-
-          {isEditing ? (
-            <form onSubmit={handleSaveProfile} style={{ display: 'grid', gap: '8px', marginTop: '10px' }}>
-              <input
-                type="text"
-                placeholder="Full Name"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                style={{ padding: '6px 10px', border: '1px solid #D4C9BC', borderRadius: '6px', fontSize: '0.84rem' }}
-              />
-              <input
-                type="text"
-                placeholder="Secondary Mobile"
-                value={secondaryMobile}
-                onChange={(e) => setSecondaryMobile(e.target.value)}
-                style={{ padding: '6px 10px', border: '1px solid #D4C9BC', borderRadius: '6px', fontSize: '0.84rem' }}
-              />
+      {/* Active Panel Content */}
+      {activePanel === 'address' && (
+        <form
+          onSubmit={handleSaveProfile}
+          style={{
+            backgroundColor: '#FFFFFF',
+            borderRadius: '18px',
+            border: '1px solid #EDE6DC',
+            padding: '18px 16px',
+            marginBottom: '20px'
+          }}
+        >
+          <h2 style={{ fontSize: '1rem', fontWeight: 800, color: '#3A0610', marginBottom: '12px' }}>
+            Saved Delivery Address
+          </h2>
+          <div style={{ display: 'grid', gap: '12px' }}>
+            <div>
+              <label htmlFor="prof-address" style={{ display: 'block', fontSize: '0.76rem', fontWeight: 700, marginBottom: '4px' }}>
+                Address / Area
+              </label>
               <textarea
+                id="prof-address"
                 rows={2}
-                placeholder="Address"
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
-                style={{ padding: '6px 10px', border: '1px solid #D4C9BC', borderRadius: '6px', fontSize: '0.84rem', resize: 'none' }}
+                placeholder="House / Street / Colony / Area"
+                style={{
+                  width: '100%',
+                  padding: '10px 12px',
+                  border: '1.5px solid #D4C9BC',
+                  borderRadius: '10px',
+                  fontSize: '1rem',
+                  backgroundColor: '#FAF7F2'
+                }}
               />
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
-                <input
-                  type="text"
-                  placeholder="City/Village"
-                  value={cityVillage}
-                  onChange={(e) => setCityVillage(e.target.value)}
-                  style={{ padding: '6px 10px', border: '1px solid #D4C9BC', borderRadius: '6px', fontSize: '0.84rem' }}
-                />
-                <input
-                  type="text"
-                  placeholder="District"
-                  value={district}
-                  onChange={(e) => setDistrict(e.target.value)}
-                  style={{ padding: '6px 10px', border: '1px solid #D4C9BC', borderRadius: '6px', fontSize: '0.84rem' }}
-                />
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
-                <input
-                  type="text"
-                  placeholder="State"
-                  value={state}
-                  onChange={(e) => setState(e.target.value)}
-                  style={{ padding: '6px 10px', border: '1px solid #D4C9BC', borderRadius: '6px', fontSize: '0.84rem' }}
-                />
-                <input
-                  type="text"
-                  placeholder="PIN Code"
-                  value={pincode}
-                  onChange={(e) => setPincode(e.target.value)}
-                  style={{ padding: '6px 10px', border: '1px solid #D4C9BC', borderRadius: '6px', fontSize: '0.84rem' }}
-                />
-              </div>
-              <button
-                type="submit"
-                className="btn-maroon"
-                style={{ padding: '8px 16px', fontSize: '0.80rem', marginTop: '6px', width: 'fit-content' }}
-              >
-                <Save size={13} /> Save Address
-              </button>
-            </form>
-          ) : (
+            </div>
             <div>
-              {user?.address ? (
-                <div style={{ color: '#1F1A17', lineHeight: 1.5 }}>
-                  <p>{user.address}</p>
-                  <p>{user.city || user.village}, {user.district}, {user.state} - {user.pincode}</p>
-                  {user.secondary_mobile && <p style={{ color: '#8E857C', fontSize: '0.76rem' }}>Alt Contact: +91 {user.secondary_mobile}</p>}
+              <label htmlFor="prof-pincode" style={{ display: 'block', fontSize: '0.76rem', fontWeight: 700, marginBottom: '4px' }}>
+                PIN Code
+              </label>
+              <input
+                id="prof-pincode"
+                type="text"
+                inputMode="numeric"
+                maxLength={6}
+                value={pincode}
+                onChange={(e) => setPincode(e.target.value.replace(/\D/g, ''))}
+                placeholder="6-digit PIN"
+                style={{
+                  width: '100%',
+                  padding: '10px 12px',
+                  border: '1.5px solid #D4C9BC',
+                  borderRadius: '10px',
+                  fontSize: '1rem',
+                  backgroundColor: '#FAF7F2'
+                }}
+              />
+            </div>
+            <button type="submit" disabled={saving} className="btn-maroon" style={{ width: 'fit-content', padding: '10px 20px', fontSize: '0.84rem' }}>
+              <Save size={15} aria-hidden="true" /> {saving ? 'Saving...' : 'Save Address'}
+            </button>
+          </div>
+        </form>
+      )}
+
+      {activePanel === 'details' && (
+        <form
+          onSubmit={handleSaveProfile}
+          style={{
+            backgroundColor: '#FFFFFF',
+            borderRadius: '18px',
+            border: '1px solid #EDE6DC',
+            padding: '18px 16px',
+            marginBottom: '20px'
+          }}
+        >
+          <h2 style={{ fontSize: '1rem', fontWeight: 800, color: '#3A0610', marginBottom: '12px' }}>
+            Account Details
+          </h2>
+          <div style={{ display: 'grid', gap: '12px' }}>
+            <div>
+              <label htmlFor="prof-name" style={{ display: 'block', fontSize: '0.76rem', fontWeight: 700, marginBottom: '4px' }}>
+                Full Name
+              </label>
+              <input
+                id="prof-name"
+                type="text"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder="Your full name"
+                style={{
+                  width: '100%',
+                  padding: '10px 12px',
+                  border: '1.5px solid #D4C9BC',
+                  borderRadius: '10px',
+                  fontSize: '1rem',
+                  backgroundColor: '#FAF7F2'
+                }}
+              />
+            </div>
+            <div>
+              <label htmlFor="prof-sec-mobile" style={{ display: 'block', fontSize: '0.76rem', fontWeight: 700, marginBottom: '4px' }}>
+                Alternate Mobile (Optional)
+              </label>
+              <input
+                id="prof-sec-mobile"
+                type="tel"
+                inputMode="numeric"
+                maxLength={10}
+                value={secondaryMobile}
+                onChange={(e) => setSecondaryMobile(e.target.value.replace(/\D/g, ''))}
+                placeholder="10-digit alternate mobile"
+                style={{
+                  width: '100%',
+                  padding: '10px 12px',
+                  border: '1.5px solid #D4C9BC',
+                  borderRadius: '10px',
+                  fontSize: '1rem',
+                  backgroundColor: '#FAF7F2'
+                }}
+              />
+            </div>
+            <button type="submit" disabled={saving} className="btn-maroon" style={{ width: 'fit-content', padding: '10px 20px', fontSize: '0.84rem' }}>
+              <Save size={15} aria-hidden="true" /> {saving ? 'Saving...' : 'Save Details'}
+            </button>
+          </div>
+        </form>
+      )}
+
+      {activePanel === 'wishlist' && (
+        <div
+          style={{
+            backgroundColor: '#FFFFFF',
+            borderRadius: '18px',
+            border: '1px solid #EDE6DC',
+            padding: '18px 16px',
+            marginBottom: '20px'
+          }}
+        >
+          <h2 style={{ fontSize: '1rem', fontWeight: 800, color: '#3A0610', marginBottom: '12px' }}>
+            My Wishlist ({wishlist.length})
+          </h2>
+          {wishlist.length === 0 ? (
+            <p style={{ fontSize: '0.82rem', color: '#8E857C' }}>
+              No saved items yet. Tap the heart icon on any jewellery piece to save it here.
+            </p>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              {wishlist.map((item) => (
+                <div
+                  key={item.id}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '12px',
+                    padding: '10px',
+                    borderRadius: '12px',
+                    border: '1px solid #F3ECE1',
+                    backgroundColor: '#FAF7F2'
+                  }}
+                >
+                  <Link to={`/product/${item.slug || item.id}`} style={{ flexShrink: 0 }}>
+                    <img
+                      src={item.primary_image}
+                      alt={item.name}
+                      style={{ width: '54px', height: '54px', borderRadius: '8px', objectFit: 'cover' }}
+                    />
+                  </Link>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <Link
+                      to={`/product/${item.slug || item.id}`}
+                      style={{ fontSize: '0.86rem', fontWeight: 700, color: '#1F1A17', display: 'block' }}
+                    >
+                      {item.name}
+                    </Link>
+                    <span style={{ fontSize: '0.84rem', fontWeight: 800, color: '#520612' }}>
+                      ₹{Number(item.discounted_price || 0).toLocaleString('en-IN')}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => addToCart(item, 1)}
+                    aria-label={`Add ${item.name} to cart`}
+                    style={{
+                      backgroundColor: '#520612',
+                      color: '#FFFFFF',
+                      border: 'none',
+                      borderRadius: '9999px',
+                      padding: '7px 12px',
+                      fontSize: '0.74rem',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '4px'
+                    }}
+                  >
+                    <ShoppingBag size={13} aria-hidden="true" /> Add
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => removeFromWishlist(item.id)}
+                    aria-label={`Remove ${item.name} from wishlist`}
+                    style={{ background: 'none', border: 'none', color: '#8E857C', cursor: 'pointer', padding: '4px' }}
+                  >
+                    <Trash2 size={15} aria-hidden="true" />
+                  </button>
                 </div>
-              ) : (
-                <p style={{ color: '#8E857C', fontStyle: 'italic' }}>
-                  No saved address yet. It will automatically save when you place your first order.
-                </p>
-              )}
+              ))}
             </div>
           )}
         </div>
+      )}
+
+      {activePanel === 'orders' && (
+        <div style={{ marginBottom: '22px' }}>
+          <h2 style={{ fontSize: '1.05rem', color: '#3A0610', fontWeight: 800, marginBottom: '12px' }}>
+            Order History ({orders.length})
+          </h2>
+
+          {loadingOrders ? (
+            <p style={{ fontSize: '0.84rem', color: '#8E857C' }}>Loading your orders...</p>
+          ) : orders.length === 0 ? (
+            <div
+              style={{
+                backgroundColor: '#FFFFFF',
+                borderRadius: '16px',
+                border: '1px solid #EDE6DC',
+                padding: '32px 16px',
+                textAlign: 'center',
+                color: '#8E857C'
+              }}
+            >
+              <Package size={36} color="#C5A059" style={{ margin: '0 auto 8px' }} aria-hidden="true" />
+              <p style={{ fontSize: '0.88rem', fontWeight: 700, color: '#1F1A17' }}>No orders placed yet</p>
+              <p style={{ fontSize: '0.78rem', marginTop: '4px' }}>
+                Explore our 1 gram gold-plated collection and place your first order.
+              </p>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              {orders.map((ord) => (
+                <OrderTracker key={ord.id} order={ord} />
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Customer Care Section matching reference */}
+      <p
+        style={{
+          fontSize: '0.72rem',
+          fontWeight: 700,
+          color: '#8E857C',
+          textTransform: 'uppercase',
+          letterSpacing: '0.08em',
+          marginBottom: '8px',
+          paddingLeft: '4px'
+        }}
+      >
+        Customer Care
+      </p>
+
+      <div
+        style={{
+          backgroundColor: '#FFFFFF',
+          borderRadius: '18px',
+          border: '1px solid #EDE6DC',
+          overflow: 'hidden',
+          marginBottom: '20px'
+        }}
+      >
+        <Link
+          to="/contact"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            padding: '14px 16px',
+            borderBottom: '1px solid #F3ECE1',
+            color: '#1F1A17',
+            fontSize: '0.88rem',
+            fontWeight: 700
+          }}
+        >
+          <span style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <Headphones size={18} color="#520612" aria-hidden="true" />
+            <span>Contact & Support</span>
+          </span>
+          <ChevronRight size={16} color="#8E857C" aria-hidden="true" />
+        </Link>
+
+        <Link
+          to="/about"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            padding: '14px 16px',
+            color: '#1F1A17',
+            fontSize: '0.88rem',
+            fontWeight: 700
+          }}
+        >
+          <span style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <Info size={18} color="#520612" aria-hidden="true" />
+            <span>About Golden Zone</span>
+          </span>
+          <ChevronRight size={16} color="#8E857C" aria-hidden="true" />
+        </Link>
       </div>
 
-      {/* Order History Section */}
-      <div>
-        <h3 style={{ fontFamily: '"Plus Jakarta Sans", system-ui, -apple-system, sans-serif', fontSize: '1.25rem', color: '#520612', fontWeight: 700, marginBottom: '14px' }}>
-          Order History ({orders.length})
-        </h3>
-
-        {loadingOrders ? (
-          <p style={{ fontSize: '0.84rem', color: '#8E857C' }}>Loading your orders...</p>
-        ) : orders.length === 0 ? (
-          <div style={{
-            backgroundColor: '#FFFFFF',
-            borderRadius: '12px',
-            border: '1px solid #E8E2D9',
-            padding: '30px 16px',
-            textAlign: 'center',
-            color: '#8E857C'
-          }}>
-            <Package size={36} color="#C5A059" style={{ margin: '0 auto 8px' }} />
-            <p style={{ fontSize: '0.88rem', fontWeight: 600, color: '#1F1A17' }}>
-              No orders placed yet
-            </p>
-            <p style={{ fontSize: '0.78rem', marginTop: '4px' }}>
-              Explore our exquisite 1 gram gold-plated collection and place your first order.
-            </p>
-          </div>
-        ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            {orders.map((ord) => (
-              <OrderTracker key={ord.id} order={ord} />
-            ))}
-          </div>
-        )}
-      </div>
+      {/* Bottom WhatsApp Support CTA */}
+      <p style={{ fontSize: '0.76rem', color: '#6B635B', textAlign: 'center', marginBottom: '10px' }}>
+        Need Assistance? Chat with us:
+      </p>
+      <a
+        href={whatsappChatUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: '8px',
+          backgroundColor: '#16A34A',
+          color: '#FFFFFF',
+          minHeight: '48px',
+          borderRadius: '9999px',
+          fontSize: '0.88rem',
+          fontWeight: 700,
+          textDecoration: 'none',
+          boxShadow: '0 4px 14px rgba(22, 163, 74, 0.22)'
+        }}
+      >
+        <WhatsAppIcon size={18} /> WhatsApp Support
+      </a>
     </div>
   );
 }

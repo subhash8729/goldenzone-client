@@ -1,124 +1,186 @@
 import React, { useRef, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import { Sparkles, ArrowRight, UserCheck, ShoppingBag } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
 
 export default function Hero({ settings = {} }) {
-  const { isAuthenticated, openAuthModal, user } = useAuth();
-  const navigate = useNavigate();
   const videoRef = useRef(null);
 
-  const heroVideo = settings.hero_video_url || 'https://res.cloudinary.com/dgxaol7mz/video/upload/v1789876791/videoplayback_hwcfti.mp4';
-  const heroPoster = settings.hero_image || 'https://res.cloudinary.com/dgxaol7mz/image/upload/v1789872269/ChatGPT_Image_Sep_19_2026_11_08_00_AM_1_xjiro4.png';
-  const heroTitle = settings.hero_title || 'Golden Zone';
-  const heroSubtitle = settings.hero_subtitle || 'Discover premium 1 gram gold-plated jewellery crafted for timeless everyday style.';
+  const heroVideo = settings.hero_video_url || '';
+  const heroPoster =
+    settings.hero_image ||
+    'https://res.cloudinary.com/dgxaol7mz/image/upload/v1789872269/ChatGPT_Image_Sep_19_2026_11_08_00_AM_1_xjiro4.png';
+  const rawTitle = settings.hero_title;
+  const heroTitle =
+    rawTitle && rawTitle.trim() && rawTitle.trim().toLowerCase() !== 'golden zone'
+      ? rawTitle
+      : 'Premium Gold Jewellery';
+  const heroSubtitle =
+    settings.hero_subtitle && settings.hero_subtitle.length < 75
+      ? settings.hero_subtitle
+      : 'Timeless designs for every occasion.';
 
   useEffect(() => {
     if (videoRef.current) {
-      videoRef.current.play().catch(() => {
-        // Handled silently for browser auto-play policy nuances
-      });
+      videoRef.current.play().catch(() => {});
     }
   }, [heroVideo]);
 
-  const handleCtaClick = () => {
-    if (!isAuthenticated) {
-      openAuthModal();
-    } else {
-      navigate('/shop');
-    }
-  };
-
   return (
-    <section style={{
-      position: 'relative',
-      width: '100%',
-      backgroundColor: '#0F0B08',
-      overflow: 'hidden',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      minHeight: '420px',
-      height: 'min(66vh, 560px)',
-      paddingTop: '50px',
-      paddingBottom: '20px'
-    }}>
-      {/* Background HTML5 AutoPlay Video or Poster */}
-      <video
-        ref={videoRef}
-        key={heroVideo}
-        src={heroVideo}
-        poster={heroPoster}
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="auto"
+    <section
+      style={{
+        maxWidth: '1200px',
+        margin: '0 auto',
+        padding: '14px 14px 8px'
+      }}
+    >
+      <div
         style={{
-          position: 'absolute',
-          inset: 0,
-          width: '100%',
-          height: '100%',
-          objectFit: 'cover',
-          objectPosition: 'center 18%'
-        }}
-      />
-
-      {/* Subtle Dark Scrim for Crisp Contrast on White Text */}
-      <div style={{
-        position: 'absolute',
-        inset: 0,
-        background: 'linear-gradient(to top, rgba(0, 0, 0, 0.65) 0%, rgba(0, 0, 0, 0.22) 50%, rgba(0, 0, 0, 0.40) 100%)',
-        pointerEvents: 'none'
-      }} />
-
-      {/* Brand Center Content: Title & Logo Badge (Matching Reference Screenshot) */}
-      <div style={{
-        position: 'relative',
-        zIndex: 2,
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        textAlign: 'center',
-        padding: '0 20px',
-        color: '#FFFFFF'
-      }}>
-        {/* Bold Clean Golden Zone Title */}
-        <h1 style={{
-          fontFamily: '"Plus Jakarta Sans", system-ui, -apple-system, sans-serif',
-          fontSize: 'clamp(2.2rem, 7vw, 3.4rem)',
-          fontWeight: 800,
-          lineHeight: 1.15,
-          color: '#FFFFFF',
-          textShadow: '0 2px 14px rgba(0, 0, 0, 0.65)',
-          marginBottom: '12px',
-          letterSpacing: '-0.01em'
-        }}>
-          {heroTitle}
-        </h1>
-
-        {/* Golden Zone Square/Rounded Logo Badge */}
-        <div style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          borderRadius: '12px',
+          position: 'relative',
+          borderRadius: '20px',
           overflow: 'hidden',
-          boxShadow: '0 4px 16px rgba(0, 0, 0, 0.45)',
-          backgroundColor: '#4A154B'
-        }}>
-          <img
-            src={settings.logo_url || 'https://res.cloudinary.com/dgxaol7mz/image/upload/v1789872272/ChatGPT_Image_Sep_19_2026_11_08_00_AM_nrqbem.png'}
-            alt="Golden Zone"
+          background: 'linear-gradient(125deg, #2D042F 0%, #4A154B 50%, #520612 100%)',
+          minHeight: '235px',
+          display: 'flex',
+          alignItems: 'center',
+          boxShadow: '0 14px 32px rgba(74, 21, 75, 0.22)'
+        }}
+      >
+        {/* Background Video / Image positioned neatly on the right / full-bleed */}
+        {heroVideo ? (
+          <video
+            ref={videoRef}
+            key={heroVideo}
+            src={heroVideo}
+            poster={heroPoster}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
             style={{
-              height: '52px',
-              width: 'auto',
-              display: 'block',
-              objectFit: 'contain'
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              objectPosition: 'center right',
+              opacity: 0.72
             }}
           />
+        ) : (
+          <img
+            src={heroPoster}
+            alt="Golden Zone 1 Gram Gold-Plated Jewellery"
+            style={{
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              objectPosition: 'center right',
+              opacity: 0.72
+            }}
+          />
+        )}
+
+        {/* Deep Purple-Maroon Velvet Scrim for crisp white & gold legibility */}
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            background:
+              'linear-gradient(95deg, rgba(45, 4, 47, 0.94) 0%, rgba(74, 21, 75, 0.82) 48%, rgba(82, 6, 18, 0.25) 100%)'
+          }}
+        />
+
+        {/* Hero Copy & CTA */}
+        <div
+          style={{
+            position: 'relative',
+            zIndex: 2,
+            padding: '32px 24px',
+            maxWidth: '540px',
+            color: '#FFFFFF'
+          }}
+        >
+          <span
+            style={{
+              display: 'inline-block',
+              fontSize: '0.70rem',
+              fontWeight: 700,
+              letterSpacing: '0.14em',
+              textTransform: 'uppercase',
+              color: '#E8CD90',
+              marginBottom: '8px'
+            }}
+          >
+            Golden Zone • 1 Gram Gold-Plated
+          </span>
+
+          <h1
+            style={{
+              fontSize: 'clamp(1.65rem, 5vw, 2.55rem)',
+              fontWeight: 800,
+              lineHeight: 1.15,
+              color: '#FDFBF7',
+              marginBottom: '10px',
+              letterSpacing: '-0.02em'
+            }}
+          >
+            {heroTitle}
+          </h1>
+
+          <p
+            style={{
+              fontSize: 'clamp(0.84rem, 2.2vw, 0.98rem)',
+              color: '#F3ECE1',
+              opacity: 0.92,
+              lineHeight: 1.45,
+              marginBottom: '20px',
+              maxWidth: '34ch'
+            }}
+          >
+            {heroSubtitle}
+          </p>
+
+          <Link
+            to="/shop"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '8px',
+              background: 'linear-gradient(135deg, #F5E1A4 0%, #D9B466 100%)',
+              color: '#3A0A12',
+              padding: '10px 22px',
+              borderRadius: '9999px',
+              fontSize: '0.86rem',
+              fontWeight: 800,
+              textDecoration: 'none',
+              boxShadow: '0 6px 16px rgba(0, 0, 0, 0.24)'
+            }}
+          >
+            <span>Shop Now</span>
+            <ArrowRight size={15} strokeWidth={2.5} aria-hidden="true" />
+          </Link>
         </div>
+      </div>
+
+      {/* Minimal Carousel Indicator Dots */}
+      <div
+        aria-hidden="true"
+        style={{
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          gap: '6px',
+          marginTop: '10px'
+        }}
+      >
+        <span style={{ width: '7px', height: '7px', borderRadius: '50%', backgroundColor: '#4A154B' }} />
+        <span style={{ width: '5px', height: '5px', borderRadius: '50%', backgroundColor: '#D4C9BC' }} />
+        <span style={{ width: '5px', height: '5px', borderRadius: '50%', backgroundColor: '#D4C9BC' }} />
+        <span style={{ width: '5px', height: '5px', borderRadius: '50%', backgroundColor: '#D4C9BC' }} />
       </div>
     </section>
   );

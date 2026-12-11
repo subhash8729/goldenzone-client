@@ -85,11 +85,12 @@ export default function SavedAddressModal({ isOpen, savedData, onUseSaved, onEnt
             lineHeight: 1.5,
             marginBottom: '18px'
           }}>
-            <p><strong>Name:</strong> {savedData.full_name || 'Not Named'}</p>
-            {savedData.secondary_mobile && <p><strong>Alt Mobile:</strong> {savedData.secondary_mobile}</p>}
+            {savedData.full_name && savedData.full_name !== 'Not Named' && savedData.full_name !== 'Customer' && (
+              <p><strong>Name:</strong> {savedData.full_name}</p>
+            )}
+            {savedData.mobile_number && <p><strong>Mobile:</strong> +91 {savedData.mobile_number}</p>}
             <p><strong>Address:</strong> {savedData.address}</p>
-            <p><strong>City / Village:</strong> {savedData.city || savedData.village || 'N/A'}</p>
-            <p><strong>District, State:</strong> {savedData.district}, {savedData.state} - {savedData.pincode}</p>
+            <p><strong>PIN Code:</strong> {savedData.pincode}</p>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>

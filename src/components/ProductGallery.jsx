@@ -1,19 +1,31 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react';
 
-export default function ProductGallery({ images = [], productName = 'Jewellery' }) {
+const FALLBACK_IMAGE =
+  'https://pashupati.co/cdn/shop/files/B35A6888-45CE-4752-A4A2-7951A478EA61.jpg?v=1775994142&width=600';
+
+export default function ProductGallery({ images = [], productName = 'Jewellery', overlayTopRight = null }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isZoomOpen, setIsZoomOpen] = useState(false);
   const touchStartX = useRef(null);
+  const zoomDialogRef = useRef(null);
 
-  const displayImages = images.length > 0
-    ? images
-    : ['https://pashupati.co/cdn/shop/files/B35A6888-45CE-4752-A4A2-7951A478EA61.jpg?v=1775994142&width=600'];
+  const displayImages = images.length > 0 ? images : [FALLBACK_IMAGE];
 
   useEffect(() => {
     setActiveIndex(0);
     setIsZoomOpen(false);
   }, [images]);
+
+  useEffect(() => {
+    const dlg = zoomDialogRef.current;
+    if (!dlg) return;
+    if (isZoomOpen) {
+      if (!dlg.open) dlg.showModal();
+    } else if (dlg.open) {
+      dlg.close();
+    }
+  }, [isZoomOpen]);
 
   const handlePrev = (e) => {
     e?.stopPropagation();
@@ -33,123 +45,92 @@ export default function ProductGallery({ images = [], productName = 'Jewellery' 
     if (touchStartX.current === null) return;
     const touchEndX = e.changedTouches[0].clientX;
     const diff = touchStartX.current - touchEndX;
-
-    if (diff > 45) {
-      handleNext();
-    } else if (diff < -45) {
-      handlePrev();
-    }
+    if (diff > 45) handleNext();
+    else if (diff < -45) handlePrev();
     touchStartX.current = null;
   };
 
   return (
     <div style={{ width: '100%' }}>
-      {/* Main Image View Area with Carousel Slider */}
       <div
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
         style={{
           position: 'relative',
           width: '100%',
-          paddingTop: '100%', // Square main image
-          backgroundColor: '#FFFFFF',
-          borderRadius: '16px',
+          aspectRatio: '1 / 0.92',
+          backgroundColor: '#F7F1E8',
+          borderRadius: '20px',
           overflow: 'hidden',
-          border: '1px solid #E8E2D9',
-          boxShadow: '0 4px 16px rgba(82, 6, 18, 0.04)',
+          border: '1px solid #EDE6DC',
+          boxShadow: '0 6px 20px rgba(82, 6, 18, 0.05)',
           cursor: 'zoom-in'
         }}
         onClick={() => setIsZoomOpen(true)}
       >
-        {/* Sliding Carousel Track */}
         <div
           style={{
             position: 'absolute',
-            top: 0,
-            left: 0,
-            width: '100%',
-            height: '100%',
+            inset: 0,
             display: 'flex',
             transform: `translateX(-${activeIndex * 100}%)`,
-            transition: 'transform 0.38s cubic-bezier(0.22, 1, 0.36, 1)',
-            willChange: 'transform'
+            transition: 'transform 0.36s cubic-bezier(0.22, 1, 0.36, 1)'
           }}
         >
           {displayImages.map((img, idx) => (
-            <div
-              key={idx}
-              style={{
-                width: '100%',
-                height: '100%',
-                flexShrink: 0,
-                position: 'relative'
-              }}
-            >
+            <div key={idx} style={{ width: '100%', height: '100%', flexShrink: 0 }}>
               <img
                 src={img}
                 alt={`${productName} view ${idx + 1}`}
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  objectFit: 'cover'
-                }}
+                style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
                 loading={idx === 0 ? 'eager' : 'lazy'}
               />
             </div>
           ))}
         </div>
 
-        {/* Image Counter Badge e.g. "1 / 5" */}
-        <div style={{
-          position: 'absolute',
-          bottom: '12px',
-          right: '12px',
-          backgroundColor: 'rgba(31, 26, 23, 0.75)',
-          color: '#FFFFFF',
-          fontSize: '0.72rem',
-          fontWeight: 600,
-          padding: '4px 10px',
-          borderRadius: '9999px',
-          letterSpacing: '0.04em',
-          backdropFilter: 'blur(4px)',
-          zIndex: 2
-        }}>
-          {activeIndex + 1} / {displayImages.length}
-        </div>
-
-        {/* Zoom Icon Button */}
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            setIsZoomOpen(true);
-          }}
-          aria-label="Zoom image"
+        {/* Top-Right Optional Slot (Wishlist Heart) + Zoom button */}
+        <div
           style={{
             position: 'absolute',
             top: '12px',
             right: '12px',
-            backgroundColor: 'rgba(255, 255, 255, 0.85)',
-            color: '#520612',
-            border: 'none',
-            borderRadius: '50%',
-            width: '34px',
-            height: '34px',
             display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            cursor: 'pointer',
-            boxShadow: '0 2px 8px rgba(0,0,0,0.12)',
-            zIndex: 2,
-            transition: 'transform 0.2s ease'
+            gap: '8px',
+            zIndex: 3
           }}
         >
-          <Maximize2 size={16} />
-        </button>
+          {overlayTopRight}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setIsZoomOpen(true);
+            }}
+            aria-label="Zoom product image"
+            style={{
+              backgroundColor: 'rgba(255, 255, 255, 0.9)',
+              color: '#520612',
+              border: '1px solid rgba(232, 226, 217, 0.9)',
+              borderRadius: '50%',
+              width: '36px',
+              height: '36px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)'
+            }}
+          >
+            <Maximize2 size={15} aria-hidden="true" />
+          </button>
+        </div>
 
-        {/* Left & Right Arrow Buttons */}
+        {/* Arrows */}
         {displayImages.length > 1 && (
           <>
             <button
+              type="button"
               onClick={handlePrev}
               aria-label="Previous image"
               style={{
@@ -161,20 +142,20 @@ export default function ProductGallery({ images = [], productName = 'Jewellery' 
                 color: '#520612',
                 border: 'none',
                 borderRadius: '50%',
-                width: '38px',
-                height: '38px',
+                width: '36px',
+                height: '36px',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 cursor: 'pointer',
-                boxShadow: '0 2px 10px rgba(0,0,0,0.15)',
-                zIndex: 2,
-                transition: 'all 0.2s ease'
+                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.12)',
+                zIndex: 2
               }}
             >
-              <ChevronLeft size={22} />
+              <ChevronLeft size={20} aria-hidden="true" />
             </button>
             <button
+              type="button"
               onClick={handleNext}
               aria-label="Next image"
               style={{
@@ -186,124 +167,151 @@ export default function ProductGallery({ images = [], productName = 'Jewellery' 
                 color: '#520612',
                 border: 'none',
                 borderRadius: '50%',
-                width: '38px',
-                height: '38px',
+                width: '36px',
+                height: '36px',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 cursor: 'pointer',
-                boxShadow: '0 2px 10px rgba(0,0,0,0.15)',
-                zIndex: 2,
-                transition: 'all 0.2s ease'
+                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.12)',
+                zIndex: 2
               }}
             >
-              <ChevronRight size={22} />
+              <ChevronRight size={20} aria-hidden="true" />
             </button>
           </>
         )}
+
+        {/* Dots Indicator matching design reference */}
+        {displayImages.length > 1 && (
+          <div
+            style={{
+              position: 'absolute',
+              bottom: '12px',
+              left: '50%',
+              transform: 'translateX(-50%)',
+              display: 'flex',
+              gap: '6px',
+              padding: '4px 10px',
+              borderRadius: '9999px',
+              backgroundColor: 'rgba(255, 255, 255, 0.78)',
+              backdropFilter: 'blur(4px)',
+              zIndex: 2
+            }}
+          >
+            {displayImages.map((_, idx) => (
+              <button
+                key={idx}
+                type="button"
+                aria-label={`View image ${idx + 1}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setActiveIndex(idx);
+                }}
+                style={{
+                  width: activeIndex === idx ? '16px' : '6px',
+                  height: '6px',
+                  borderRadius: '9999px',
+                  border: 'none',
+                  padding: 0,
+                  backgroundColor: activeIndex === idx ? '#520612' : '#C7BCB0',
+                  cursor: 'pointer',
+                  transition: 'all 0.2s ease'
+                }}
+              />
+            ))}
+          </div>
+        )}
       </div>
 
-      {/* Thumbnail Strip with Smooth Transitions */}
+      {/* Thumbnails */}
       {displayImages.length > 1 && (
         <div
           className="no-scrollbar"
           style={{
             display: 'flex',
             gap: '10px',
-            marginTop: '14px',
+            marginTop: '12px',
             overflowX: 'auto',
-            padding: '2px 2px 6px'
+            padding: '2px'
           }}
         >
           {displayImages.map((img, idx) => (
             <button
               key={idx}
+              type="button"
               onClick={() => setActiveIndex(idx)}
+              aria-label={`Select thumbnail ${idx + 1}`}
               style={{
-                width: '60px',
-                height: '60px',
+                width: '58px',
+                height: '58px',
                 borderRadius: '10px',
                 overflow: 'hidden',
                 flexShrink: 0,
-                border: activeIndex === idx ? '2.5px solid #520612' : '1px solid #E8E2D9',
-                boxShadow: activeIndex === idx ? '0 0 0 2px #C5A059, 0 4px 10px rgba(82, 6, 18, 0.15)' : 'none',
-                transform: activeIndex === idx ? 'scale(1.04)' : 'scale(1)',
+                border: activeIndex === idx ? '2px solid #520612' : '1px solid #E8E2D9',
                 padding: 0,
                 backgroundColor: '#FFFFFF',
                 cursor: 'pointer',
-                opacity: activeIndex === idx ? 1 : 0.65,
-                transition: 'all 0.25s cubic-bezier(0.16, 1, 0.3, 1)'
+                opacity: activeIndex === idx ? 1 : 0.7
               }}
             >
-              <img
-                src={img}
-                alt={`Thumbnail ${idx + 1}`}
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  objectFit: 'cover'
-                }}
-                loading="lazy"
-              />
+              <img src={img} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} loading="lazy" />
             </button>
           ))}
         </div>
       )}
 
-      {/* Fullscreen Zoom Lightbox Modal with Animated Entrance */}
-      {isZoomOpen && (
-        <div
-          className="animate-fade-in"
-          onClick={() => setIsZoomOpen(false)}
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 100,
-            backgroundColor: 'rgba(15, 10, 8, 0.94)',
-            backdropFilter: 'blur(5px)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '16px'
-          }}
-        >
+      {/* Native <dialog> Zoom Lightbox */}
+      <dialog
+        ref={zoomDialogRef}
+        className="gz-native-dialog"
+        aria-label={`${productName} enlarged view`}
+        onCancel={(e) => {
+          e.preventDefault();
+          setIsZoomOpen(false);
+        }}
+        onClick={(e) => {
+          if (e.target === zoomDialogRef.current) setIsZoomOpen(false);
+        }}
+      >
+        <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <button
+            type="button"
+            autoFocus
             onClick={() => setIsZoomOpen(false)}
+            aria-label="Close enlarged view"
             style={{
               position: 'absolute',
-              top: '20px',
-              right: '20px',
-              backgroundColor: 'rgba(255, 255, 255, 0.2)',
-              color: '#FFFFFF',
+              top: '-14px',
+              right: '-14px',
+              backgroundColor: '#FFFFFF',
+              color: '#520612',
               border: 'none',
               borderRadius: '50%',
-              width: '42px',
-              height: '42px',
+              width: '38px',
+              height: '38px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               cursor: 'pointer',
-              transition: 'background 0.2s'
+              boxShadow: '0 4px 12px rgba(0,0,0,0.25)'
             }}
           >
-            <X size={24} />
+            <X size={20} aria-hidden="true" />
           </button>
-
           <img
-            className="animate-modal-pop"
             src={displayImages[activeIndex]}
             alt={productName}
-            onClick={(e) => e.stopPropagation()}
             style={{
               maxWidth: '90vw',
               maxHeight: '85vh',
               objectFit: 'contain',
-              borderRadius: '12px',
-              boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3)'
+              borderRadius: '14px',
+              backgroundColor: '#FFFFFF'
             }}
           />
         </div>
-      )}
+      </dialog>
     </div>
   );
 }
