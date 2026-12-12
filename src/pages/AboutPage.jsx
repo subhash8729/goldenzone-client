@@ -26,12 +26,12 @@ export default function AboutPage({ settings = {} }) {
             marginBottom: '12px'
           }}
         />
-        <h1 style={{ fontFamily: '"Plus Jakarta Sans", system-ui, -apple-system, sans-serif', fontSize: '2rem', color: '#520612', fontWeight: 700 }}>
+        <h1 style={{ fontFamily: '"Plus Jakarta Sans", system-ui, -apple-system, sans-serif', fontSize: '2rem', color: 'var(--color-primary)', fontWeight: 700 }}>
           Golden Zone
         </h1>
         <p style={{
           fontSize: '0.78rem',
-          color: '#C5A059',
+          color: 'var(--color-primary)',
           fontWeight: 700,
           textTransform: 'uppercase',
           letterSpacing: '0.08em',
@@ -43,17 +43,17 @@ export default function AboutPage({ settings = {} }) {
 
       {/* Brand Story Box */}
       <div style={{
-        backgroundColor: '#FFFFFF',
+        backgroundColor: 'var(--color-white)',
         borderRadius: '16px',
-        border: '1px solid #E8E2D9',
+        border: '1px solid var(--color-border)',
         padding: '28px 20px',
-        boxShadow: '0 2px 12px rgba(82, 6, 18, 0.04)',
+        boxShadow: '0 2px 12px rgba(81, 1, 147, 0.04)',
         lineHeight: 1.7,
         fontSize: '0.88rem',
-        color: '#1F1A17',
+        color: 'var(--color-text-primary)',
         marginBottom: '28px'
       }}>
-        <h2 style={{ fontFamily: '"Plus Jakarta Sans", system-ui, -apple-system, sans-serif', fontSize: '1.25rem', color: '#520612', fontWeight: 700, marginBottom: '12px' }}>
+        <h2 style={{ fontFamily: '"Plus Jakarta Sans", system-ui, -apple-system, sans-serif', fontSize: '1.25rem', color: 'var(--color-primary)', fontWeight: 700, marginBottom: '12px' }}>
           Our Brand Philosophy
         </h2>
         <p style={{ marginBottom: '16px' }}>
@@ -65,16 +65,16 @@ export default function AboutPage({ settings = {} }) {
 
         {/* Clear Brand Transparency Box */}
         <div style={{
-          backgroundColor: '#FAF7F2',
-          border: '1px solid #C5A059',
+          backgroundColor: 'var(--color-surface-purple)',
+          border: '1px solid var(--color-border)',
           borderRadius: '10px',
           padding: '14px 16px',
           marginTop: '20px'
         }}>
-          <h3 style={{ fontSize: '0.84rem', fontWeight: 700, color: '#520612', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
-            <ShieldCheck size={16} color="#C5A059" /> Clear Category Transparency
+          <h3 style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--color-primary)', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
+            <ShieldCheck size={16} color="var(--color-primary)" /> Clear Category Transparency
           </h3>
-          <p style={{ fontSize: '0.78rem', color: '#6B635B', lineHeight: 1.5 }}>
+          <p style={{ fontSize: '0.78rem', color: 'var(--color-text-secondary)', lineHeight: 1.5 }}>
             Our jewellery is strictly in the category of <strong>1 Gram Gold-Plated / Imitation Jewellery</strong>. We do not claim solid 22K/24K gold or bullion investment value. What we offer is honest craftsmanship, attractive styling, and trustworthy customer care.
           </p>
         </div>
@@ -82,16 +82,16 @@ export default function AboutPage({ settings = {} }) {
 
       {/* Contact & Social Section */}
       <div style={{
-        backgroundColor: '#FFFFFF',
+        backgroundColor: 'var(--color-white)',
         borderRadius: '16px',
-        border: '1px solid #E8E2D9',
+        border: '1px solid var(--color-border)',
         padding: '24px 20px',
         textAlign: 'center'
       }}>
-        <h2 style={{ fontFamily: '"Plus Jakarta Sans", system-ui, -apple-system, sans-serif', fontSize: '1.2rem', color: '#520612', fontWeight: 700, marginBottom: '6px' }}>
+        <h2 style={{ fontFamily: '"Plus Jakarta Sans", system-ui, -apple-system, sans-serif', fontSize: '1.2rem', color: 'var(--color-primary)', fontWeight: 700, marginBottom: '6px' }}>
           Reach Out to Us
         </h2>
-        <p style={{ fontSize: '0.80rem', color: '#6B635B', marginBottom: '20px' }}>
+        <p style={{ fontSize: '0.80rem', color: 'var(--color-text-secondary)', marginBottom: '20px' }}>
           We are always happy to help with product questions, sizing guidance, and order support.
         </p>
 
@@ -100,15 +100,9 @@ export default function AboutPage({ settings = {} }) {
             href={`https://wa.me/${whatsappNumber.replace(/\D/g, '')}?text=Hello,%20I%20want%20to%20know%20more%20about%20Golden%20Zone%20jewellery.`}
             target="_blank"
             rel="noopener noreferrer"
+            className="btn-purple"
             style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '8px',
-              backgroundColor: '#25D366',
-              color: '#FFFFFF',
               padding: '12px',
-              borderRadius: '9999px',
               fontWeight: 600,
               fontSize: '0.86rem',
               textDecoration: 'none'
@@ -124,9 +118,9 @@ export default function AboutPage({ settings = {} }) {
               alignItems: 'center',
               justifyContent: 'center',
               gap: '8px',
-              backgroundColor: '#FAF7F2',
-              border: '1px solid #D4C9BC',
-              color: '#520612',
+              backgroundColor: 'var(--color-bg-light)',
+              border: '1px solid var(--color-border)',
+              color: 'var(--color-primary)',
               padding: '11px',
               borderRadius: '9999px',
               fontWeight: 600,
@@ -146,9 +140,9 @@ export default function AboutPage({ settings = {} }) {
               alignItems: 'center',
               justifyContent: 'center',
               gap: '8px',
-              backgroundColor: '#FAF7F2',
-              border: '1px solid #D4C9BC',
-              color: '#520612',
+              backgroundColor: 'var(--color-bg-light)',
+              border: '1px solid var(--color-border)',
+              color: 'var(--color-primary)',
               padding: '11px',
               borderRadius: '9999px',
               fontWeight: 600,
@@ -156,7 +150,7 @@ export default function AboutPage({ settings = {} }) {
               textDecoration: 'none'
             }}
           >
-            <InstagramIcon size={16} color="#520612" /> Instagram: {settings.instagram_username || '@goldenzone.in'}
+            <InstagramIcon size={16} color="var(--color-primary)" /> Instagram: {settings.instagram_username || '@goldenzone.in'}
           </a>
 
           <a
@@ -166,9 +160,9 @@ export default function AboutPage({ settings = {} }) {
               alignItems: 'center',
               justifyContent: 'center',
               gap: '8px',
-              backgroundColor: '#FAF7F2',
-              border: '1px solid #D4C9BC',
-              color: '#520612',
+              backgroundColor: 'var(--color-bg-light)',
+              border: '1px solid var(--color-border)',
+              color: 'var(--color-primary)',
               padding: '11px',
               borderRadius: '9999px',
               fontWeight: 600,
@@ -187,9 +181,9 @@ export default function AboutPage({ settings = {} }) {
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: '8px',
-                backgroundColor: '#FAF7F2',
-                border: '1px solid #D4C9BC',
-                color: '#520612',
+                backgroundColor: 'var(--color-bg-light)',
+                border: '1px solid var(--color-border)',
+                color: 'var(--color-primary)',
                 padding: '11px',
                 borderRadius: '9999px',
                 fontWeight: 600,
@@ -202,16 +196,16 @@ export default function AboutPage({ settings = {} }) {
           )}
 
           <div style={{
-            backgroundColor: '#FAF7F2',
-            border: '1px solid #D4C9BC',
+            backgroundColor: 'var(--color-bg-light)',
+            border: '1px solid var(--color-border)',
             borderRadius: '12px',
             padding: '12px',
             textAlign: 'center',
             fontSize: '0.82rem',
-            color: '#6B635B',
+            color: 'var(--color-text-secondary)',
             marginTop: '6px'
           }}>
-            📍 <strong>Office:</strong> {companyAddress} • PIN: {companyPincode}
+            <strong>Office:</strong> {companyAddress} • PIN: {companyPincode}
           </div>
         </div>
       </div>

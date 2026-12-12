@@ -21,7 +21,7 @@ export default function SavedAddressModal({ isOpen, savedData, onUseSaved, onEnt
         style={{
           position: 'fixed',
           inset: 0,
-          backgroundColor: 'rgba(31, 26, 23, 0.65)',
+          backgroundColor: 'rgba(36, 32, 42, 0.55)',
           backdropFilter: 'blur(2px)'
         }}
       />
@@ -31,18 +31,18 @@ export default function SavedAddressModal({ isOpen, savedData, onUseSaved, onEnt
         position: 'relative',
         width: '100%',
         maxWidth: '420px',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: 'var(--color-white)',
         borderRadius: '16px',
-        boxShadow: '0 16px 36px rgba(82, 6, 18, 0.18)',
-        border: '1px solid #E8E2D9',
+        boxShadow: '0 16px 36px rgba(81, 1, 147, 0.16)',
+        border: '1px solid var(--color-border)',
         overflow: 'hidden',
         zIndex: 91
       }}>
         {/* Header */}
         <div style={{
-          backgroundColor: '#FAF7F2',
+          backgroundColor: 'var(--color-bg-light)',
           padding: '16px 20px',
-          borderBottom: '1px solid #E8E2D9',
+          borderBottom: '1px solid var(--color-border)',
           display: 'flex',
           alignItems: 'center',
           gap: '10px'
@@ -51,19 +51,19 @@ export default function SavedAddressModal({ isOpen, savedData, onUseSaved, onEnt
             width: '36px',
             height: '36px',
             borderRadius: '50%',
-            backgroundColor: '#F3ECE1',
+            backgroundColor: 'var(--color-surface-purple)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            color: '#520612'
+            color: 'var(--color-primary)'
           }}>
-            <MapPin size={20} />
+            <MapPin size={20} aria-hidden="true" />
           </div>
           <div>
-            <h4 style={{ fontFamily: '"Plus Jakarta Sans", system-ui, -apple-system, sans-serif', fontSize: '1rem', fontWeight: 700, color: '#520612' }}>
+            <h4 style={{ fontFamily: '"Plus Jakarta Sans", system-ui, -apple-system, sans-serif', fontSize: '1rem', fontWeight: 700, color: 'var(--color-primary)' }}>
               Previous Delivery Details Found
             </h4>
-            <p style={{ fontSize: '0.76rem', color: '#6B635B' }}>
+            <p style={{ fontSize: '0.76rem', color: 'var(--color-text-secondary)' }}>
               We found your saved address from a previous order.
             </p>
           </div>
@@ -71,17 +71,17 @@ export default function SavedAddressModal({ isOpen, savedData, onUseSaved, onEnt
 
         {/* Saved Address Preview */}
         <div style={{ padding: '18px 20px' }}>
-          <p style={{ fontSize: '0.85rem', color: '#1F1A17', marginBottom: '10px' }}>
+          <p style={{ fontSize: '0.85rem', color: 'var(--color-text-primary)', marginBottom: '10px' }}>
             We found your previous delivery details. Use them?
           </p>
 
           <div style={{
-            backgroundColor: '#FAF7F2',
-            border: '1px solid #E8E2D9',
+            backgroundColor: 'var(--color-bg-light)',
+            border: '1px solid var(--color-border)',
             borderRadius: '10px',
             padding: '12px 14px',
             fontSize: '0.82rem',
-            color: '#1F1A17',
+            color: 'var(--color-text-primary)',
             lineHeight: 1.5,
             marginBottom: '18px'
           }}>
@@ -95,34 +95,27 @@ export default function SavedAddressModal({ isOpen, savedData, onUseSaved, onEnt
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
             <button
+              type="button"
               onClick={onUseSaved}
+              className="btn-purple"
               style={{
                 width: '100%',
-                backgroundColor: '#520612',
-                color: '#FFFFFF',
-                border: 'none',
                 padding: '12px',
-                borderRadius: '9999px',
                 fontSize: '0.88rem',
-                fontWeight: 700,
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '8px',
-                boxShadow: '0 2px 8px rgba(82,6,18,0.2)'
+                fontWeight: 700
               }}
             >
-              <Check size={16} /> USE SAVED DETAILS
+              <Check size={16} aria-hidden="true" /> USE SAVED DETAILS
             </button>
 
             <button
+              type="button"
               onClick={onEnterNew}
               style={{
                 width: '100%',
                 backgroundColor: 'transparent',
-                color: '#6B635B',
-                border: '1px solid #D4C9BC',
+                color: 'var(--color-text-secondary)',
+                border: '1px solid var(--color-border)',
                 padding: '10px',
                 borderRadius: '9999px',
                 fontSize: '0.84rem',

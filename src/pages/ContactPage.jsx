@@ -98,16 +98,30 @@ export default function ContactPage({ settings = {} }) {
   };
 
   return (
-    <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '24px 16px 56px' }}>
+    <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '24px 16px 48px' }}>
       {/* Header Banner */}
       <div style={{ textAlign: 'center', marginBottom: '32px' }}>
-        <span className="badge-gold" style={{ marginBottom: '8px' }}>
-          <Sparkles size={12} /> WE ARE HERE TO HELP
+        <span
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '6px',
+            backgroundColor: 'var(--color-surface-purple)',
+            color: 'var(--color-primary)',
+            border: '1px solid var(--color-border)',
+            borderRadius: '9999px',
+            padding: '4px 12px',
+            fontSize: '0.72rem',
+            fontWeight: 700,
+            marginBottom: '8px'
+          }}
+        >
+          <Sparkles size={12} aria-hidden="true" /> WE ARE HERE TO HELP
         </span>
         <h1 style={{
           fontFamily: '"Plus Jakarta Sans", system-ui, -apple-system, sans-serif',
           fontSize: '2rem',
-          color: '#520612',
+          color: 'var(--color-primary)',
           fontWeight: 700,
           marginTop: '6px',
           marginBottom: '8px'
@@ -116,7 +130,7 @@ export default function ContactPage({ settings = {} }) {
         </h1>
         <p style={{
           fontSize: '0.88rem',
-          color: '#6B635B',
+          color: 'var(--color-text-secondary)',
           maxWidth: '560px',
           margin: '0 auto',
           lineHeight: 1.5
@@ -141,21 +155,21 @@ export default function ContactPage({ settings = {} }) {
             rel="noopener noreferrer"
             className="product-card-wrap"
             style={{
-              backgroundColor: '#FFFFFF',
+              backgroundColor: 'var(--color-white)',
               borderRadius: '14px',
-              border: '1.5px solid #25D366',
+              border: '1.5px solid var(--color-primary)',
               padding: '18px 20px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
               textDecoration: 'none',
-              boxShadow: '0 2px 10px rgba(37, 211, 102, 0.08)'
+              boxShadow: '0 2px 10px rgba(81, 1, 147, 0.06)'
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
               <div style={{
-                backgroundColor: '#DCFCE7',
-                color: '#166534',
+                backgroundColor: 'var(--color-surface-purple)',
+                color: 'var(--color-primary)',
                 borderRadius: '12px',
                 width: '46px',
                 height: '46px',
@@ -167,20 +181,20 @@ export default function ContactPage({ settings = {} }) {
                 <WhatsAppIcon size={26} />
               </div>
               <div>
-                <span style={{ fontSize: '0.72rem', color: '#166534', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                <span style={{ fontSize: '0.72rem', color: 'var(--color-primary)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                   Instant Support
                 </span>
-                <h3 style={{ fontSize: '0.98rem', fontWeight: 700, color: '#1F1A17', marginTop: '1px' }}>
+                <h3 style={{ fontSize: '0.98rem', fontWeight: 700, color: 'var(--color-text-primary)', marginTop: '1px' }}>
                   WhatsApp Chat
                 </h3>
-                <p style={{ fontSize: '0.78rem', color: '#6B635B' }}>
+                <p style={{ fontSize: '0.78rem', color: 'var(--color-text-secondary)' }}>
                   Chat with {whatsappName} ({whatsappNumber})
                 </p>
               </div>
             </div>
             <span style={{
-              backgroundColor: '#25D366',
-              color: '#FFFFFF',
+              backgroundColor: 'var(--color-primary)',
+              color: 'var(--color-white)',
               fontSize: '0.76rem',
               fontWeight: 700,
               padding: '6px 14px',
@@ -197,9 +211,9 @@ export default function ContactPage({ settings = {} }) {
             rel="noopener noreferrer"
             className="product-card-wrap"
             style={{
-              backgroundColor: '#FAF7F2',
+              backgroundColor: 'var(--color-surface-purple)',
               borderRadius: '14px',
-              border: '1.5px solid #C5A059',
+              border: '1px solid var(--color-border)',
               padding: '18px 20px',
               display: 'flex',
               alignItems: 'center',
@@ -209,8 +223,9 @@ export default function ContactPage({ settings = {} }) {
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
               <div style={{
-                backgroundColor: '#F7EEDB',
-                color: '#7D5C1E',
+                backgroundColor: 'var(--color-white)',
+                color: 'var(--color-primary)',
+                border: '1px solid var(--color-border)',
                 borderRadius: '12px',
                 width: '46px',
                 height: '46px',
@@ -222,20 +237,20 @@ export default function ContactPage({ settings = {} }) {
                 <WhatsAppIcon size={26} />
               </div>
               <div>
-                <span style={{ fontSize: '0.72rem', color: '#7D5C1E', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                <span style={{ fontSize: '0.72rem', color: 'var(--color-primary)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                   VIP Community
                 </span>
-                <h3 style={{ fontSize: '0.98rem', fontWeight: 700, color: '#520612', marginTop: '1px' }}>
+                <h3 style={{ fontSize: '0.98rem', fontWeight: 700, color: 'var(--color-text-primary)', marginTop: '1px' }}>
                   WhatsApp Members Group
                 </h3>
-                <p style={{ fontSize: '0.78rem', color: '#6B635B' }}>
+                <p style={{ fontSize: '0.78rem', color: 'var(--color-text-secondary)' }}>
                   Early new arrivals, festival offers & VIP drops
                 </p>
               </div>
             </div>
             <span style={{
-              backgroundColor: '#520612',
-              color: '#FFFFFF',
+              backgroundColor: 'var(--color-primary)',
+              color: 'var(--color-white)',
               fontSize: '0.76rem',
               fontWeight: 700,
               padding: '6px 14px',
@@ -250,9 +265,9 @@ export default function ContactPage({ settings = {} }) {
             href={`tel:${phone}`}
             className="product-card-wrap"
             style={{
-              backgroundColor: '#FFFFFF',
+              backgroundColor: 'var(--color-white)',
               borderRadius: '14px',
-              border: '1px solid #E8E2D9',
+              border: '1px solid var(--color-border)',
               padding: '16px 20px',
               display: 'flex',
               alignItems: 'center',
@@ -262,7 +277,7 @@ export default function ContactPage({ settings = {} }) {
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
               <div style={{
-                backgroundColor: '#F3ECE1',
+                backgroundColor: 'var(--color-surface-purple)',
                 borderRadius: '12px',
                 width: '44px',
                 height: '44px',
@@ -271,16 +286,16 @@ export default function ContactPage({ settings = {} }) {
                 justifyContent: 'center',
                 flexShrink: 0
               }}>
-                <Phone size={22} color="#520612" />
+                <Phone size={22} color="var(--color-primary)" aria-hidden="true" />
               </div>
               <div>
-                <span style={{ fontSize: '0.70rem', color: '#8E857C', fontWeight: 600, textTransform: 'uppercase' }}>
+                <span style={{ fontSize: '0.70rem', color: 'var(--color-text-secondary)', fontWeight: 600, textTransform: 'uppercase' }}>
                   Direct Calling
                 </span>
-                <h3 style={{ fontSize: '0.95rem', fontWeight: 700, color: '#1F1A17' }}>
+                <h3 style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--color-text-primary)' }}>
                   {phone}
                 </h3>
-                <p style={{ fontSize: '0.74rem', color: '#6B635B' }}>
+                <p style={{ fontSize: '0.74rem', color: 'var(--color-text-secondary)' }}>
                   Mon - Sat, 10:00 AM to 8:00 PM IST
                 </p>
               </div>
@@ -297,9 +312,9 @@ export default function ContactPage({ settings = {} }) {
             rel="noopener noreferrer"
             className="product-card-wrap"
             style={{
-              backgroundColor: '#FFFFFF',
+              backgroundColor: 'var(--color-white)',
               borderRadius: '14px',
-              border: '1px solid #E8E2D9',
+              border: '1px solid var(--color-border)',
               padding: '16px 20px',
               display: 'flex',
               alignItems: 'center',
@@ -309,7 +324,7 @@ export default function ContactPage({ settings = {} }) {
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
               <div style={{
-                backgroundColor: '#FCE7F3',
+                backgroundColor: 'var(--color-surface-purple)',
                 borderRadius: '12px',
                 width: '44px',
                 height: '44px',
@@ -318,16 +333,16 @@ export default function ContactPage({ settings = {} }) {
                 justifyContent: 'center',
                 flexShrink: 0
               }}>
-                <InstagramIcon size={22} color="#BE185D" />
+                <InstagramIcon size={22} color="var(--color-primary)" />
               </div>
               <div>
-                <span style={{ fontSize: '0.70rem', color: '#BE185D', fontWeight: 600, textTransform: 'uppercase' }}>
+                <span style={{ fontSize: '0.70rem', color: 'var(--color-primary)', fontWeight: 600, textTransform: 'uppercase' }}>
                   Social Gallery
                 </span>
-                <h3 style={{ fontSize: '0.95rem', fontWeight: 700, color: '#1F1A17' }}>
+                <h3 style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--color-text-primary)' }}>
                   {instagramUsername}
                 </h3>
-                <p style={{ fontSize: '0.74rem', color: '#6B635B' }}>
+                <p style={{ fontSize: '0.74rem', color: 'var(--color-text-secondary)' }}>
                   Follow for real jewellery video unboxings
                 </p>
               </div>
@@ -342,9 +357,9 @@ export default function ContactPage({ settings = {} }) {
             href={`mailto:${email}`}
             className="product-card-wrap"
             style={{
-              backgroundColor: '#FFFFFF',
+              backgroundColor: 'var(--color-white)',
               borderRadius: '14px',
-              border: '1px solid #E8E2D9',
+              border: '1px solid var(--color-border)',
               padding: '16px 20px',
               display: 'flex',
               alignItems: 'center',
@@ -354,7 +369,7 @@ export default function ContactPage({ settings = {} }) {
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
               <div style={{
-                backgroundColor: '#F3ECE1',
+                backgroundColor: 'var(--color-surface-purple)',
                 borderRadius: '12px',
                 width: '44px',
                 height: '44px',
@@ -363,21 +378,21 @@ export default function ContactPage({ settings = {} }) {
                 justifyContent: 'center',
                 flexShrink: 0
               }}>
-                <Mail size={22} color="#520612" />
+                <Mail size={22} color="var(--color-primary)" aria-hidden="true" />
               </div>
               <div>
-                <span style={{ fontSize: '0.70rem', color: '#8E857C', fontWeight: 600, textTransform: 'uppercase' }}>
+                <span style={{ fontSize: '0.70rem', color: 'var(--color-text-secondary)', fontWeight: 600, textTransform: 'uppercase' }}>
                   Primary Email Support
                 </span>
-                <h3 style={{ fontSize: '0.95rem', fontWeight: 700, color: '#1F1A17' }}>
+                <h3 style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--color-text-primary)' }}>
                   {email}
                 </h3>
                 {supportEmail && supportEmail !== email && (
-                  <p style={{ fontSize: '0.74rem', color: '#520612', fontWeight: 600, marginTop: '2px' }}>
+                  <p style={{ fontSize: '0.74rem', color: 'var(--color-primary)', fontWeight: 600, marginTop: '2px' }}>
                     Alt: {supportEmail}
                   </p>
                 )}
-                <p style={{ fontSize: '0.74rem', color: '#6B635B' }}>
+                <p style={{ fontSize: '0.74rem', color: 'var(--color-text-secondary)' }}>
                   Official customer inquiries & order assistance
                 </p>
               </div>
@@ -390,9 +405,9 @@ export default function ContactPage({ settings = {} }) {
           {/* Registered Office Address Card */}
           <div
             style={{
-              backgroundColor: '#FAF7F2',
+              backgroundColor: 'var(--color-bg-light)',
               borderRadius: '14px',
-              border: '1px solid #E8E2D9',
+              border: '1px solid var(--color-border)',
               padding: '16px 20px',
               display: 'flex',
               alignItems: 'center',
@@ -400,7 +415,7 @@ export default function ContactPage({ settings = {} }) {
             }}
           >
             <div style={{
-              backgroundColor: '#F3ECE1',
+              backgroundColor: 'var(--color-surface-purple)',
               borderRadius: '12px',
               width: '44px',
               height: '44px',
@@ -409,16 +424,16 @@ export default function ContactPage({ settings = {} }) {
               justifyContent: 'center',
               flexShrink: 0
             }}>
-              <MapPin size={22} color="#C5A059" />
+              <MapPin size={22} color="var(--color-primary)" aria-hidden="true" />
             </div>
             <div>
-              <span style={{ fontSize: '0.70rem', color: '#C5A059', fontWeight: 700, textTransform: 'uppercase' }}>
+              <span style={{ fontSize: '0.70rem', color: 'var(--color-primary)', fontWeight: 700, textTransform: 'uppercase' }}>
                 Office Address
               </span>
-              <h3 style={{ fontSize: '0.90rem', fontWeight: 700, color: '#1F1A17', marginTop: '2px' }}>
+              <h3 style={{ fontSize: '0.90rem', fontWeight: 700, color: 'var(--color-text-primary)', marginTop: '2px' }}>
                 {companyAddress}
               </h3>
-              <p style={{ fontSize: '0.75rem', color: '#6B635B', marginTop: '2px' }}>
+              <p style={{ fontSize: '0.75rem', color: 'var(--color-text-secondary)', marginTop: '2px' }}>
                 PIN: {companyPincode}
               </p>
             </div>
@@ -426,15 +441,16 @@ export default function ContactPage({ settings = {} }) {
 
           {/* Assurance info pill */}
           <div style={{
-            backgroundColor: '#F3ECE1',
+            backgroundColor: 'var(--color-surface-purple)',
+            border: '1px solid var(--color-border)',
             borderRadius: '12px',
             padding: '14px 16px',
             display: 'flex',
             alignItems: 'center',
             gap: '10px'
           }}>
-            <ShieldCheck size={20} color="#520612" />
-            <p style={{ fontSize: '0.74rem', color: '#520612', fontWeight: 600 }}>
+            <ShieldCheck size={20} color="var(--color-primary)" aria-hidden="true" />
+            <p style={{ fontSize: '0.74rem', color: 'var(--color-primary)', fontWeight: 600 }}>
               Golden Zone Assurance: Free insured delivery across India with same-day dispatch for prepaid Razorpay orders.
             </p>
           </div>
@@ -442,30 +458,30 @@ export default function ContactPage({ settings = {} }) {
 
         {/* Right Column: Interactive Enquiry Form */}
         <div style={{
-          backgroundColor: '#FFFFFF',
+          backgroundColor: 'var(--color-white)',
           borderRadius: '16px',
-          border: '1px solid #E8E2D9',
+          border: '1px solid var(--color-border)',
           padding: '24px 20px',
-          boxShadow: '0 4px 20px rgba(82, 6, 18, 0.05)'
+          boxShadow: '0 4px 20px rgba(81, 1, 147, 0.05)'
         }}>
           <h2 style={{
             fontFamily: '"Plus Jakarta Sans", system-ui, -apple-system, sans-serif',
             fontSize: '1.25rem',
-            color: '#520612',
+            color: 'var(--color-primary)',
             fontWeight: 700,
             marginBottom: '4px'
           }}>
             Send Us an Enquiry
           </h2>
-          <p style={{ fontSize: '0.78rem', color: '#6B635B', marginBottom: '16px' }}>
+          <p style={{ fontSize: '0.78rem', color: 'var(--color-text-secondary)', marginBottom: '16px' }}>
             Leave your contact details and query. Our jewellery team will review and reply within a few hours.
           </p>
 
           {successMsg && (
             <div style={{
-              backgroundColor: '#DCFCE7',
-              border: '1px solid #86EFAC',
-              color: '#166534',
+              backgroundColor: 'var(--color-surface-purple)',
+              border: '1px solid var(--color-primary)',
+              color: 'var(--color-primary)',
               fontSize: '0.82rem',
               padding: '12px 14px',
               borderRadius: '8px',
@@ -474,16 +490,16 @@ export default function ContactPage({ settings = {} }) {
               alignItems: 'center',
               gap: '8px'
             }}>
-              <CheckCircle2 size={18} />
+              <CheckCircle2 size={18} aria-hidden="true" />
               <span>{successMsg}</span>
             </div>
           )}
 
           {errorMsg && (
             <div style={{
-              backgroundColor: '#FEF2F2',
-              border: '1px solid #FCA5A5',
-              color: '#991B1B',
+              backgroundColor: 'var(--color-surface-purple)',
+              border: '1px solid var(--color-primary)',
+              color: 'var(--color-text-primary)',
               fontSize: '0.82rem',
               padding: '12px 14px',
               borderRadius: '8px',
@@ -492,14 +508,14 @@ export default function ContactPage({ settings = {} }) {
               alignItems: 'center',
               gap: '8px'
             }}>
-              <AlertCircle size={18} />
+              <AlertCircle size={18} color="var(--color-primary)" aria-hidden="true" />
               <span>{errorMsg}</span>
             </div>
           )}
 
           <form onSubmit={handleSubmit} style={{ display: 'grid', gap: '14px' }}>
             <div>
-              <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: '#1F1A17', marginBottom: '4px' }}>
+              <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: 'var(--color-text-primary)', marginBottom: '4px' }}>
                 Your Full Name *
               </label>
               <input
@@ -513,17 +529,18 @@ export default function ContactPage({ settings = {} }) {
                   width: '100%',
                   padding: '10px 12px',
                   borderRadius: '8px',
-                  border: '1px solid #D4C9BC',
+                  border: '1px solid var(--color-border)',
                   fontSize: '0.85rem',
+                  color: 'var(--color-text-primary)',
                   outline: 'none',
-                  backgroundColor: '#FAF7F2'
+                  backgroundColor: 'var(--color-bg-light)'
                 }}
               />
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               <div>
-                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: '#1F1A17', marginBottom: '4px' }}>
+                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: 'var(--color-text-primary)', marginBottom: '4px' }}>
                   Mobile Number *
                 </label>
                 <input
@@ -537,15 +554,16 @@ export default function ContactPage({ settings = {} }) {
                     width: '100%',
                     padding: '10px 12px',
                     borderRadius: '8px',
-                    border: '1px solid #D4C9BC',
+                    border: '1px solid var(--color-border)',
                     fontSize: '0.85rem',
+                    color: 'var(--color-text-primary)',
                     outline: 'none',
-                    backgroundColor: '#FAF7F2'
+                    backgroundColor: 'var(--color-bg-light)'
                   }}
                 />
               </div>
               <div>
-                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: '#1F1A17', marginBottom: '4px' }}>
+                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: 'var(--color-text-primary)', marginBottom: '4px' }}>
                   Email Address
                 </label>
                 <input
@@ -558,17 +576,18 @@ export default function ContactPage({ settings = {} }) {
                     width: '100%',
                     padding: '10px 12px',
                     borderRadius: '8px',
-                    border: '1px solid #D4C9BC',
+                    border: '1px solid var(--color-border)',
                     fontSize: '0.85rem',
+                    color: 'var(--color-text-primary)',
                     outline: 'none',
-                    backgroundColor: '#FAF7F2'
+                    backgroundColor: 'var(--color-bg-light)'
                   }}
                 />
               </div>
             </div>
 
             <div>
-              <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: '#1F1A17', marginBottom: '4px' }}>
+              <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: 'var(--color-text-primary)', marginBottom: '4px' }}>
                 Enquiry Subject
               </label>
               <select
@@ -579,10 +598,11 @@ export default function ContactPage({ settings = {} }) {
                   width: '100%',
                   padding: '10px 12px',
                   borderRadius: '8px',
-                  border: '1px solid #D4C9BC',
+                  border: '1px solid var(--color-border)',
                   fontSize: '0.85rem',
+                  color: 'var(--color-text-primary)',
                   outline: 'none',
-                  backgroundColor: '#FAF7F2'
+                  backgroundColor: 'var(--color-bg-light)'
                 }}
               >
                 <option value="Jewellery Enquiry">Product & Design Enquiry</option>
@@ -595,7 +615,7 @@ export default function ContactPage({ settings = {} }) {
             </div>
 
             <div>
-              <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: '#1F1A17', marginBottom: '4px' }}>
+              <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: 'var(--color-text-primary)', marginBottom: '4px' }}>
                 Your Message / Query *
               </label>
               <textarea
@@ -609,10 +629,11 @@ export default function ContactPage({ settings = {} }) {
                   width: '100%',
                   padding: '10px 12px',
                   borderRadius: '8px',
-                  border: '1px solid #D4C9BC',
+                  border: '1px solid var(--color-border)',
                   fontSize: '0.85rem',
+                  color: 'var(--color-text-primary)',
                   outline: 'none',
-                  backgroundColor: '#FAF7F2',
+                  backgroundColor: 'var(--color-bg-light)',
                   resize: 'vertical'
                 }}
               />
@@ -621,13 +642,13 @@ export default function ContactPage({ settings = {} }) {
             <button
               type="submit"
               disabled={submitting}
-              className="btn-maroon"
+              className="btn-purple"
               style={{
                 width: '100%',
                 padding: '12px',
                 fontSize: '0.90rem',
                 marginTop: '4px',
-                boxShadow: '0 4px 14px rgba(82, 6, 18, 0.2)'
+                boxShadow: '0 4px 14px rgba(81, 1, 147, 0.2)'
               }}
             >
               {submitting ? (

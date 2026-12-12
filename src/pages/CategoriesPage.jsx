@@ -28,7 +28,7 @@ export default function CategoriesPage({ categories = [] }) {
             style={{
               background: 'none',
               border: 'none',
-              color: '#3A0610',
+              color: 'var(--color-primary)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -42,7 +42,7 @@ export default function CategoriesPage({ categories = [] }) {
           <h1
             style={{
               fontSize: 'clamp(1.2rem, 3.5vw, 1.45rem)',
-              color: '#3A0610',
+              color: 'var(--color-text-primary)',
               fontWeight: 800,
               letterSpacing: '-0.01em'
             }}
@@ -59,27 +59,27 @@ export default function CategoriesPage({ categories = [] }) {
             gap: '4px',
             fontSize: '0.80rem',
             fontWeight: 700,
-            color: '#520612'
+            color: 'var(--color-primary)'
           }}
         >
           All Products <ArrowRight size={14} aria-hidden="true" />
         </Link>
       </div>
 
-      {/* Category Cards Grid */}
+      {/* Circular Category Grid */}
       {categories.length === 0 ? (
         <div
           style={{
-            backgroundColor: '#FFFFFF',
-            border: '1px solid #EDE6DC',
+            backgroundColor: 'var(--color-white)',
+            border: '1px solid var(--color-border)',
             borderRadius: '16px',
             padding: '40px 20px',
             textAlign: 'center',
-            color: '#6B635B'
+            color: 'var(--color-text-secondary)'
           }}
         >
           <p style={{ fontSize: '0.90rem', marginBottom: '14px' }}>Loading collections...</p>
-          <Link to="/shop" className="btn-maroon" style={{ padding: '10px 22px', fontSize: '0.84rem' }}>
+          <Link to="/shop" className="btn-purple" style={{ padding: '10px 22px', fontSize: '0.84rem' }}>
             Browse All Jewellery
           </Link>
         </div>
@@ -87,8 +87,8 @@ export default function CategoriesPage({ categories = [] }) {
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))',
-            gap: '14px'
+            gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))',
+            gap: '16px'
           }}
         >
           {categories.map((cat) => (
@@ -97,25 +97,28 @@ export default function CategoriesPage({ categories = [] }) {
               to={`/shop?category=${cat.slug}`}
               className="product-card-wrap"
               style={{
-                backgroundColor: '#FFFFFF',
+                backgroundColor: 'var(--color-white)',
                 borderRadius: '18px',
-                border: '1px solid #EDE6DC',
-                padding: '12px',
+                border: '1px solid var(--color-border)',
+                padding: '16px 10px',
                 textDecoration: 'none',
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
-                boxShadow: '0 4px 14px rgba(82, 6, 18, 0.04)'
+                boxShadow: '0 2px 10px rgba(81, 1, 147, 0.03)'
               }}
             >
               <div
                 style={{
-                  width: '100%',
-                  aspectRatio: '1 / 0.92',
-                  borderRadius: '12px',
+                  width: '76px',
+                  height: '76px',
+                  borderRadius: '50%',
                   overflow: 'hidden',
-                  backgroundColor: '#F7F1E8',
-                  marginBottom: '12px'
+                  backgroundColor: 'var(--color-surface-purple)',
+                  border: '1.5px solid var(--color-border)',
+                  padding: '6px',
+                  marginBottom: '10px',
+                  flexShrink: 0
                 }}
               >
                 <img
@@ -124,7 +127,8 @@ export default function CategoriesPage({ categories = [] }) {
                   style={{
                     width: '100%',
                     height: '100%',
-                    objectFit: 'cover',
+                    objectFit: 'contain',
+                    borderRadius: '50%',
                     display: 'block'
                   }}
                   loading="lazy"
@@ -133,9 +137,9 @@ export default function CategoriesPage({ categories = [] }) {
 
               <h2
                 style={{
-                  fontSize: '0.95rem',
-                  fontWeight: 800,
-                  color: '#1F1A17',
+                  fontSize: '0.88rem',
+                  fontWeight: 700,
+                  color: 'var(--color-text-primary)',
                   textAlign: 'center',
                   marginBottom: '2px'
                 }}
@@ -144,12 +148,12 @@ export default function CategoriesPage({ categories = [] }) {
               </h2>
               <span
                 style={{
-                  fontSize: '0.74rem',
-                  color: '#8E857C',
-                  fontWeight: 500
+                  fontSize: '0.70rem',
+                  color: 'var(--color-primary)',
+                  fontWeight: 600
                 }}
               >
-                Explore Collection
+                Explore
               </span>
             </Link>
           ))}

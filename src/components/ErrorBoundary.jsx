@@ -41,17 +41,17 @@ export default class ErrorBoundary extends React.Component {
           alignItems: 'center',
           justifyContent: 'center',
           padding: '24px 16px',
-          backgroundColor: '#FAF7F2'
+          backgroundColor: 'var(--color-bg-light)'
         }}>
           <div style={{
             maxWidth: '520px',
             width: '100%',
-            backgroundColor: '#FFFFFF',
+            backgroundColor: 'var(--color-white)',
             borderRadius: '16px',
             padding: '36px 28px',
             textAlign: 'center',
-            boxShadow: '0 20px 40px rgba(82, 6, 18, 0.08)',
-            border: '1px solid #E8E2D9'
+            boxShadow: '0 20px 40px rgba(81, 1, 147, 0.08)',
+            border: '1px solid var(--color-border)'
           }}>
             {/* Logo Emblem */}
             <div style={{
@@ -59,9 +59,9 @@ export default class ErrorBoundary extends React.Component {
               height: '64px',
               borderRadius: '50%',
               margin: '0 auto 18px',
-              border: '1.5px solid #C5A059',
+              border: '1.5px solid var(--color-primary)',
               padding: '4px',
-              backgroundColor: '#FAF7F2',
+              backgroundColor: 'var(--color-surface-purple)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center'
@@ -78,7 +78,7 @@ export default class ErrorBoundary extends React.Component {
               fontWeight: 700,
               letterSpacing: '0.15em',
               textTransform: 'uppercase',
-              color: '#8E857C',
+              color: 'var(--color-text-secondary)',
               display: 'block',
               marginBottom: '6px'
             }}>
@@ -89,7 +89,7 @@ export default class ErrorBoundary extends React.Component {
               fontFamily: '"Plus Jakarta Sans", system-ui, -apple-system, sans-serif',
               fontSize: '1.4rem',
               fontWeight: 700,
-              color: '#520612',
+              color: 'var(--color-primary)',
               marginBottom: '10px'
             }}>
               Something Went Wrong
@@ -97,7 +97,7 @@ export default class ErrorBoundary extends React.Component {
 
             <p style={{
               fontSize: '0.88rem',
-              color: '#6B635B',
+              color: 'var(--color-text-secondary)',
               lineHeight: 1.6,
               marginBottom: '24px'
             }}>
@@ -107,13 +107,13 @@ export default class ErrorBoundary extends React.Component {
             {isDev && this.state.error && (
               <div style={{
                 textAlign: 'left',
-                backgroundColor: '#FEF2F2',
-                border: '1px solid #FCA5A5',
+                backgroundColor: 'var(--color-surface-purple)',
+                border: '1px solid var(--color-primary)',
                 borderRadius: '8px',
                 padding: '12px 14px',
                 marginBottom: '24px',
                 fontSize: '0.75rem',
-                color: '#991B1B',
+                color: 'var(--color-text-primary)',
                 overflowX: 'auto',
                 fontFamily: 'monospace'
               }}>
@@ -125,9 +125,9 @@ export default class ErrorBoundary extends React.Component {
               <button
                 onClick={this.handleReset}
                 style={{
-                  backgroundColor: '#FAF7F2',
-                  border: '1px solid #D4C9BC',
-                  color: '#520612',
+                  backgroundColor: 'var(--color-bg-light)',
+                  border: '1px solid var(--color-border)',
+                  color: 'var(--color-primary)',
                   padding: '11px 22px',
                   borderRadius: '9999px',
                   fontWeight: 600,
@@ -142,15 +142,15 @@ export default class ErrorBoundary extends React.Component {
               <button
                 onClick={this.handleGoHome}
                 style={{
-                  backgroundColor: '#520612',
-                  border: '1px solid #520612',
-                  color: '#FFFFFF',
+                  backgroundColor: 'var(--color-primary)',
+                  border: '1px solid var(--color-primary)',
+                  color: 'var(--color-white)',
                   padding: '11px 24px',
                   borderRadius: '9999px',
                   fontWeight: 700,
                   fontSize: '0.84rem',
                   cursor: 'pointer',
-                  boxShadow: '0 4px 12px rgba(82, 6, 18, 0.2)',
+                  boxShadow: '0 4px 12px rgba(81, 1, 147, 0.2)',
                   transition: 'all 0.15s ease'
                 }}
               >

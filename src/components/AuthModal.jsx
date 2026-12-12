@@ -139,7 +139,7 @@ export default function AuthModal() {
         style={{
           position: 'fixed',
           inset: 0,
-          backgroundColor: 'rgba(31, 26, 23, 0.7)',
+          backgroundColor: 'rgba(36, 32, 42, 0.55)',
           backdropFilter: 'blur(3px)'
         }}
       />
@@ -149,18 +149,18 @@ export default function AuthModal() {
         position: 'relative',
         width: '100%',
         maxWidth: '380px',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: 'var(--color-white)',
         borderRadius: '16px',
-        boxShadow: '0 20px 40px rgba(0,0,0,0.2)',
+        boxShadow: '0 20px 40px rgba(81, 1, 147, 0.16)',
         overflow: 'hidden',
         zIndex: 101,
-        border: '1px solid #E8E2D9'
+        border: '1px solid var(--color-border)'
       }}>
         {/* Modal Header */}
         <div style={{
-          backgroundColor: '#FAF7F2',
+          backgroundColor: 'var(--color-bg-light)',
           padding: '16px 20px',
-          borderBottom: '1px solid #E8E2D9',
+          borderBottom: '1px solid var(--color-border)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between'
@@ -171,15 +171,17 @@ export default function AuthModal() {
               alt="Golden Zone"
               style={{ height: '28px', width: '28px', borderRadius: '7px', objectFit: 'contain' }}
             />
-            <span style={{ fontFamily: '"Plus Jakarta Sans", system-ui, -apple-system, sans-serif', fontWeight: 700, color: '#520612', fontSize: '0.96rem' }}>
+            <span style={{ fontFamily: '"Plus Jakarta Sans", system-ui, -apple-system, sans-serif', fontWeight: 700, color: 'var(--color-primary)', fontSize: '0.96rem' }}>
               Golden Zone
             </span>
           </div>
           <button
+            type="button"
+            aria-label="Close login modal"
             onClick={resetModal}
-            style={{ background: 'none', border: 'none', color: '#8E857C', cursor: 'pointer' }}
+            style={{ background: 'none', border: 'none', color: 'var(--color-text-secondary)', cursor: 'pointer' }}
           >
-            <X size={20} />
+            <X size={20} aria-hidden="true" />
           </button>
         </div>
 
@@ -187,9 +189,9 @@ export default function AuthModal() {
         <div style={{ padding: '24px 20px' }}>
           {error && (
             <div style={{
-              backgroundColor: '#FEF2F2',
-              border: '1px solid #FCA5A5',
-              color: '#991B1B',
+              backgroundColor: 'var(--color-surface-purple)',
+              border: '1px solid var(--color-primary)',
+              color: 'var(--color-text-primary)',
               fontSize: '0.80rem',
               padding: '8px 12px',
               borderRadius: '8px',
@@ -202,23 +204,23 @@ export default function AuthModal() {
           {/* STEP 1: MOBILE NUMBER */}
           {step === 'mobile' && (
             <form onSubmit={handleSendOtp}>
-              <h3 style={{ fontSize: '1.15rem', color: '#520612', fontWeight: 700, marginBottom: '6px' }}>
+              <h3 style={{ fontSize: '1.15rem', color: 'var(--color-primary)', fontWeight: 700, marginBottom: '6px' }}>
                 Login or Register
               </h3>
-              <p style={{ fontSize: '0.82rem', color: '#6B635B', marginBottom: '18px' }}>
+              <p style={{ fontSize: '0.82rem', color: 'var(--color-text-secondary)', marginBottom: '18px' }}>
                 Enter your 10-digit mobile number to receive an instant verification code.
               </p>
 
               <div style={{
                 display: 'flex',
                 alignItems: 'center',
-                border: '1.5px solid #D4C9BC',
-                borderRadius: '8px',
+                border: '1.5px solid var(--color-border)',
+                borderRadius: '10px',
                 padding: '10px 12px',
                 marginBottom: '18px',
-                backgroundColor: '#FAF7F2'
+                backgroundColor: 'var(--color-bg-light)'
               }}>
-                <span style={{ fontSize: '0.90rem', fontWeight: 600, color: '#520612', marginRight: '8px' }}>
+                <span style={{ fontSize: '0.90rem', fontWeight: 700, color: 'var(--color-primary)', marginRight: '8px' }}>
                   +91
                 </span>
                 <input
@@ -235,12 +237,12 @@ export default function AuthModal() {
                     border: 'none',
                     background: 'transparent',
                     fontSize: '1rem',
-                    color: '#1F1A17',
+                    color: 'var(--color-text-primary)',
                     outline: 'none',
                     fontWeight: 500
                   }}
                 />
-                <Smartphone size={18} color="#8E857C" />
+                <Smartphone size={18} color="var(--color-text-secondary)" aria-hidden="true" />
               </div>
 
               <button
@@ -248,8 +250,8 @@ export default function AuthModal() {
                 disabled={loading || mobile.length !== 10}
                 style={{
                   width: '100%',
-                  backgroundColor: mobile.length === 10 ? '#520612' : '#D4C9BC',
-                  color: '#FFFFFF',
+                  backgroundColor: mobile.length === 10 ? 'var(--color-primary)' : 'var(--color-border)',
+                  color: mobile.length === 10 ? 'var(--color-white)' : 'var(--color-text-secondary)',
                   border: 'none',
                   padding: '12px',
                   borderRadius: '9999px',
@@ -267,23 +269,23 @@ export default function AuthModal() {
           {/* STEP 2: ENTER OTP */}
           {step === 'otp' && (
             <form onSubmit={handleVerifyOtp}>
-              <h3 style={{ fontSize: '1.15rem', color: '#520612', fontWeight: 700, marginBottom: '6px' }}>
+              <h3 style={{ fontSize: '1.15rem', color: 'var(--color-primary)', fontWeight: 700, marginBottom: '6px' }}>
                 Verify Mobile Number
               </h3>
-              <p style={{ fontSize: '0.82rem', color: '#6B635B', marginBottom: '18px' }}>
+              <p style={{ fontSize: '0.82rem', color: 'var(--color-text-secondary)', marginBottom: '18px' }}>
                 Enter the 6-digit code sent via SMS to <strong>+91 {mobile}</strong>
               </p>
 
               <div style={{
                 display: 'flex',
                 alignItems: 'center',
-                border: '1.5px solid #D4C9BC',
-                borderRadius: '8px',
+                border: '1.5px solid var(--color-border)',
+                borderRadius: '10px',
                 padding: '10px 12px',
                 marginBottom: '18px',
-                backgroundColor: '#FAF7F2'
+                backgroundColor: 'var(--color-bg-light)'
               }}>
-                <KeyRound size={18} color="#8E857C" style={{ marginRight: '8px' }} />
+                <KeyRound size={18} color="var(--color-text-secondary)" style={{ marginRight: '8px' }} aria-hidden="true" />
                 <input
                   type="text"
                   inputMode="numeric"
@@ -299,7 +301,7 @@ export default function AuthModal() {
                     background: 'transparent',
                     fontSize: '1.05rem',
                     letterSpacing: '0.2em',
-                    color: '#1F1A17',
+                    color: 'var(--color-text-primary)',
                     outline: 'none',
                     fontWeight: 700
                   }}
@@ -311,8 +313,8 @@ export default function AuthModal() {
                 disabled={loading || otp.length !== 6}
                 style={{
                   width: '100%',
-                  backgroundColor: otp.length === 6 ? '#520612' : '#D4C9BC',
-                  color: '#FFFFFF',
+                  backgroundColor: otp.length === 6 ? 'var(--color-primary)' : 'var(--color-border)',
+                  color: otp.length === 6 ? 'var(--color-white)' : 'var(--color-text-secondary)',
                   border: 'none',
                   padding: '12px',
                   borderRadius: '9999px',
@@ -329,19 +331,19 @@ export default function AuthModal() {
                 <button
                   type="button"
                   onClick={() => setStep('mobile')}
-                  style={{ background: 'none', border: 'none', color: '#520612', cursor: 'pointer', textDecoration: 'underline' }}
+                  style={{ background: 'none', border: 'none', color: 'var(--color-primary)', cursor: 'pointer', textDecoration: 'underline' }}
                 >
                   Change number
                 </button>
 
                 {countdown > 0 ? (
-                  <span style={{ color: '#8E857C' }}>Resend OTP in {countdown}s</span>
+                  <span style={{ color: 'var(--color-text-secondary)' }}>Resend OTP in {countdown}s</span>
                 ) : (
                   <button
                     type="button"
                     onClick={handleSendOtp}
                     disabled={loading}
-                    style={{ background: 'none', border: 'none', color: '#520612', fontWeight: 600, cursor: 'pointer', textDecoration: 'underline' }}
+                    style={{ background: 'none', border: 'none', color: 'var(--color-primary)', fontWeight: 600, cursor: 'pointer', textDecoration: 'underline' }}
                   >
                     Resend OTP
                   </button>
@@ -354,17 +356,17 @@ export default function AuthModal() {
           {step === 'profile' && (
             <div>
               <div style={{ textAlign: 'center', marginBottom: '14px' }}>
-                <CheckCircle2 size={36} color="#22C55E" style={{ margin: '0 auto 8px' }} />
-                <h3 style={{ fontSize: '1.15rem', color: '#520612', fontWeight: 700 }}>
+                <CheckCircle2 size={36} color="var(--color-primary)" style={{ margin: '0 auto 8px' }} aria-hidden="true" />
+                <h3 style={{ fontSize: '1.15rem', color: 'var(--color-primary)', fontWeight: 700 }}>
                   Almost Done!
                 </h3>
-                <p style={{ fontSize: '0.80rem', color: '#6B635B' }}>
+                <p style={{ fontSize: '0.80rem', color: 'var(--color-text-secondary)' }}>
                   Provide your name so we can address your orders properly.
                 </p>
               </div>
 
               <div style={{ marginBottom: '14px' }}>
-                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: '#1F1A17', marginBottom: '4px' }}>
+                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: 'var(--color-text-primary)', marginBottom: '4px' }}>
                   Full Name
                 </label>
                 <input
@@ -374,19 +376,20 @@ export default function AuthModal() {
                   placeholder="e.g. Ramesh Verma"
                   style={{
                     width: '100%',
-                    border: '1.5px solid #D4C9BC',
-                    borderRadius: '8px',
+                    border: '1.5px solid var(--color-border)',
+                    borderRadius: '10px',
                     padding: '10px 12px',
                     fontSize: '0.90rem',
+                    color: 'var(--color-text-primary)',
                     outline: 'none',
-                    backgroundColor: '#FAF7F2'
+                    backgroundColor: 'var(--color-bg-light)'
                   }}
                 />
               </div>
 
               <div style={{ marginBottom: '20px' }}>
-                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: '#1F1A17', marginBottom: '4px' }}>
-                  Delivery Address <span style={{ color: '#8E857C', fontWeight: 400 }}>(Optional)</span>
+                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: 'var(--color-text-primary)', marginBottom: '4px' }}>
+                  Delivery Address <span style={{ color: 'var(--color-text-secondary)', fontWeight: 400 }}>(Optional)</span>
                 </label>
                 <textarea
                   rows={2}
@@ -395,12 +398,13 @@ export default function AuthModal() {
                   placeholder="Street, Landmark, City..."
                   style={{
                     width: '100%',
-                    border: '1.5px solid #D4C9BC',
-                    borderRadius: '8px',
+                    border: '1.5px solid var(--color-border)',
+                    borderRadius: '10px',
                     padding: '8px 12px',
                     fontSize: '0.88rem',
+                    color: 'var(--color-text-primary)',
                     outline: 'none',
-                    backgroundColor: '#FAF7F2',
+                    backgroundColor: 'var(--color-bg-light)',
                     resize: 'none'
                   }}
                 />
@@ -414,8 +418,8 @@ export default function AuthModal() {
                   style={{
                     flex: 1,
                     backgroundColor: 'transparent',
-                    border: '1px solid #D4C9BC',
-                    color: '#6B635B',
+                    border: '1px solid var(--color-border)',
+                    color: 'var(--color-text-secondary)',
                     padding: '10px',
                     borderRadius: '9999px',
                     fontSize: '0.86rem',
@@ -429,16 +433,12 @@ export default function AuthModal() {
                   type="button"
                   onClick={() => handleCompleteProfile(false)}
                   disabled={loading}
+                  className="btn-purple"
                   style={{
                     flex: 1,
-                    backgroundColor: '#520612',
-                    border: 'none',
-                    color: '#FFFFFF',
                     padding: '10px',
-                    borderRadius: '9999px',
                     fontSize: '0.86rem',
-                    fontWeight: 600,
-                    cursor: 'pointer'
+                    fontWeight: 600
                   }}
                 >
                   {loading ? 'Saving...' : 'CONTINUE'}

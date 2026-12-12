@@ -3,9 +3,9 @@ import React from 'react';
 export function ProductSkeleton() {
   return (
     <div style={{
-      backgroundColor: '#FFFFFF',
+      backgroundColor: 'var(--color-white)',
       borderRadius: '12px',
-      border: '1px solid #E8E2D9',
+      border: '1px solid var(--color-border)',
       overflow: 'hidden',
       padding: '8px'
     }}>
@@ -52,12 +52,12 @@ export function Toast({ toast, message, onClose, onOpenCart }) {
         top: '76px',
         right: '20px',
         zIndex: 999999,
-        backgroundColor: '#FFFFFF',
-        color: '#1F1A17',
+        backgroundColor: 'var(--color-white)',
+        color: 'var(--color-text-primary)',
         padding: isCart ? '7px 12px 7px 10px' : '9px 16px',
         borderRadius: '9999px',
-        boxShadow: '0 10px 30px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.04)',
-        border: '1px solid #E8E2D9',
+        boxShadow: '0 10px 30px rgba(81, 1, 147, 0.12), 0 2px 8px rgba(81, 1, 147, 0.04)',
+        border: '1px solid var(--color-border)',
         display: 'flex',
         alignItems: 'center',
         gap: '10px',
@@ -75,8 +75,9 @@ export function Toast({ toast, message, onClose, onOpenCart }) {
                 width: '32px',
                 height: '32px',
                 borderRadius: '50%',
-                objectFit: 'cover',
-                border: '1px solid #E8E2D9',
+                objectFit: 'contain',
+                backgroundColor: 'var(--color-white)',
+                border: '1px solid var(--color-border)',
                 flexShrink: 0
               }}
             />
@@ -85,25 +86,25 @@ export function Toast({ toast, message, onClose, onOpenCart }) {
               width: '28px',
               height: '28px',
               borderRadius: '50%',
-              backgroundColor: '#DCFCE7',
+              backgroundColor: 'var(--color-surface-purple)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: '#16A34A',
+              color: 'var(--color-primary)',
               flexShrink: 0
             }}>
-              <Check size={16} strokeWidth={2.5} />
+              <Check size={16} strokeWidth={2.5} aria-hidden="true" />
             </div>
           )}
 
           <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.2 }}>
-            <span style={{ fontSize: '0.80rem', fontWeight: 700, color: '#1F1A17' }}>
+            <span style={{ fontSize: '0.80rem', fontWeight: 700, color: 'var(--color-text-primary)' }}>
               Added to Bag
             </span>
             {data.name && (
               <span style={{
                 fontSize: '0.70rem',
-                color: '#8E857C',
+                color: 'var(--color-text-secondary)',
                 maxWidth: '140px',
                 whiteSpace: 'nowrap',
                 overflow: 'hidden',
@@ -115,13 +116,14 @@ export function Toast({ toast, message, onClose, onOpenCart }) {
           </div>
 
           <button
+            type="button"
             onClick={() => {
               if (onOpenCart) onOpenCart();
               if (onClose) onClose();
             }}
             style={{
-              background: '#520612',
-              color: '#FFFFFF',
+              background: 'var(--color-primary)',
+              color: 'var(--color-white)',
               border: 'none',
               borderRadius: '9999px',
               padding: '5px 12px',
@@ -140,19 +142,20 @@ export function Toast({ toast, message, onClose, onOpenCart }) {
 
           {onClose && (
             <button
+              type="button"
               onClick={onClose}
               aria-label="Close notification"
               style={{
                 background: 'none',
                 border: 'none',
-                color: '#8E857C',
+                color: 'var(--color-text-secondary)',
                 cursor: 'pointer',
                 padding: '2px',
                 display: 'flex',
                 alignItems: 'center'
               }}
             >
-              <X size={15} />
+              <X size={15} aria-hidden="true" />
             </button>
           )}
         </>
@@ -161,19 +164,20 @@ export function Toast({ toast, message, onClose, onOpenCart }) {
           <span style={{ fontSize: '0.82rem', fontWeight: 600 }}>{data.message}</span>
           {onClose && (
             <button
+              type="button"
               onClick={onClose}
               aria-label="Close notification"
               style={{
                 background: 'none',
                 border: 'none',
-                color: '#8E857C',
+                color: 'var(--color-text-secondary)',
                 cursor: 'pointer',
                 padding: '2px',
                 display: 'flex',
                 alignItems: 'center'
               }}
             >
-              <X size={15} />
+              <X size={15} aria-hidden="true" />
             </button>
           )}
         </>

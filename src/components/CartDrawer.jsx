@@ -47,15 +47,15 @@ export default function CartDrawer() {
         <div
           style={{
             padding: '14px 18px',
-            backgroundColor: '#FFFFFF',
-            borderBottom: '1px solid #EDE6DC',
+            backgroundColor: 'var(--color-white)',
+            borderBottom: '1px solid var(--color-border)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between'
           }}
         >
           <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
-            <h2 style={{ fontSize: '1.1rem', fontWeight: 800, color: '#3A0610' }}>
+            <h2 style={{ fontSize: '1.1rem', fontWeight: 800, color: 'var(--color-text-primary)' }}>
               My Cart ({totalItems})
             </h2>
           </div>
@@ -72,7 +72,7 @@ export default function CartDrawer() {
                   border: 'none',
                   fontSize: '0.76rem',
                   fontWeight: 700,
-                  color: '#520612',
+                  color: 'var(--color-primary)',
                   cursor: 'pointer',
                   textDecoration: 'underline'
                 }}
@@ -84,7 +84,7 @@ export default function CartDrawer() {
               type="button"
               onClick={closeCart}
               aria-label="Close cart"
-              style={{ background: 'none', border: 'none', color: '#6B635B', cursor: 'pointer', padding: '4px' }}
+              style={{ background: 'none', border: 'none', color: 'var(--color-text-secondary)', cursor: 'pointer', padding: '4px' }}
             >
               <X size={21} aria-hidden="true" />
             </button>
@@ -94,8 +94,8 @@ export default function CartDrawer() {
         {/* Shipping Strip */}
         <div
           style={{
-            backgroundColor: '#F7EEDB',
-            color: '#7D5C1E',
+            backgroundColor: 'var(--color-surface-purple)',
+            color: 'var(--color-primary)',
             padding: '7px 14px',
             fontSize: '0.72rem',
             fontWeight: 700,
@@ -105,14 +105,14 @@ export default function CartDrawer() {
             gap: '6px'
           }}
         >
-          <ShieldCheck size={14} color="#C5A059" aria-hidden="true" /> Free Insured Delivery across India
+          <ShieldCheck size={14} color="var(--color-primary)" aria-hidden="true" /> Free Insured Delivery across India
         </div>
 
         {/* Cart Items */}
         <div style={{ maxHeight: '46vh', overflowY: 'auto', padding: '14px 16px', flexShrink: 1 }}>
           {cart.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '36px 16px', color: '#8E857C' }}>
-              <p style={{ fontSize: '0.95rem', fontWeight: 700, color: '#1F1A17', marginBottom: '4px' }}>
+            <div style={{ textAlign: 'center', padding: '36px 16px', color: 'var(--color-text-secondary)' }}>
+              <p style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--color-text-primary)', marginBottom: '4px' }}>
                 Your cart is empty
               </p>
               <p style={{ fontSize: '0.80rem', marginBottom: '18px' }}>
@@ -124,7 +124,7 @@ export default function CartDrawer() {
                   closeCart();
                   navigate('/shop');
                 }}
-                className="btn-maroon"
+                className="btn-purple"
                 style={{ padding: '9px 22px', fontSize: '0.84rem' }}
               >
                 Start Shopping
@@ -136,9 +136,9 @@ export default function CartDrawer() {
                 <div
                   key={item.id}
                   style={{
-                    backgroundColor: '#FFFFFF',
+                    backgroundColor: 'var(--color-white)',
                     borderRadius: '14px',
-                    border: '1px solid #EDE6DC',
+                    border: '1px solid var(--color-border)',
                     padding: '10px',
                     display: 'flex',
                     gap: '12px',
@@ -151,29 +151,31 @@ export default function CartDrawer() {
                     style={{
                       width: '64px',
                       height: '64px',
-                      objectFit: 'cover',
+                      objectFit: 'contain',
                       borderRadius: '10px',
-                      backgroundColor: '#F7F1E8',
+                      backgroundColor: 'var(--color-white)',
+                      border: '1px solid var(--color-border)',
+                      padding: '4px',
                       flexShrink: 0
                     }}
                   />
 
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
-                      <h3 style={{ fontSize: '0.84rem', fontWeight: 700, color: '#1F1A17', lineHeight: 1.25 }}>
+                      <h3 style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--color-text-primary)', lineHeight: 1.25 }}>
                         {item.name}
                       </h3>
                       <button
                         type="button"
                         onClick={() => removeFromCart(item.id)}
                         aria-label={`Remove ${item.name}`}
-                        style={{ background: 'none', border: 'none', color: '#8E857C', cursor: 'pointer', padding: '2px' }}
+                        style={{ background: 'none', border: 'none', color: 'var(--color-text-secondary)', cursor: 'pointer', padding: '2px' }}
                       >
                         <Trash2 size={15} aria-hidden="true" />
                       </button>
                     </div>
 
-                    <p style={{ fontSize: '0.84rem', fontWeight: 800, color: '#520612', marginTop: '2px', marginBottom: '6px' }}>
+                    <p style={{ fontSize: '0.84rem', fontWeight: 800, color: 'var(--color-primary)', marginTop: '2px', marginBottom: '6px' }}>
                       ₹{Number(item.price || 0).toLocaleString('en-IN')}
                     </p>
 
@@ -182,9 +184,9 @@ export default function CartDrawer() {
                         style={{
                           display: 'inline-flex',
                           alignItems: 'center',
-                          border: '1px solid #DED5CA',
+                          border: '1px solid var(--color-border)',
                           borderRadius: '9999px',
-                          backgroundColor: '#FAF7F2'
+                          backgroundColor: 'var(--color-bg-light)'
                         }}
                       >
                         <button
@@ -196,14 +198,14 @@ export default function CartDrawer() {
                             background: 'transparent',
                             padding: '4px 9px',
                             cursor: 'pointer',
-                            color: '#520612',
+                            color: 'var(--color-primary)',
                             display: 'flex',
                             alignItems: 'center'
                           }}
                         >
                           <Minus size={12} aria-hidden="true" />
                         </button>
-                        <span style={{ fontSize: '0.78rem', fontWeight: 700, minWidth: '18px', textAlign: 'center' }}>
+                        <span style={{ fontSize: '0.78rem', fontWeight: 700, minWidth: '18px', textAlign: 'center', color: 'var(--color-text-primary)' }}>
                           {item.quantity}
                         </span>
                         <button
@@ -215,7 +217,7 @@ export default function CartDrawer() {
                             background: 'transparent',
                             padding: '4px 9px',
                             cursor: 'pointer',
-                            color: '#520612',
+                            color: 'var(--color-primary)',
                             display: 'flex',
                             alignItems: 'center'
                           }}
@@ -224,7 +226,7 @@ export default function CartDrawer() {
                         </button>
                       </div>
 
-                      <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#1F1A17' }}>
+                      <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--color-text-primary)' }}>
                         ₹{(Number(item.price || 0) * item.quantity).toLocaleString('en-IN')}
                       </span>
                     </div>
@@ -235,22 +237,22 @@ export default function CartDrawer() {
           )}
         </div>
 
-        {/* Footer Summary */}
+        {/* Summary */}
         {cart.length > 0 && (
           <div
             style={{
               padding: '14px 18px 18px',
-              backgroundColor: '#FFFFFF',
-              borderTop: '1px solid #EDE6DC'
+              backgroundColor: 'var(--color-white)',
+              borderTop: '1px solid var(--color-border)'
             }}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px', fontSize: '0.82rem', color: '#6B635B' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px', fontSize: '0.82rem', color: 'var(--color-text-secondary)' }}>
               <span>Subtotal ({totalItems} {totalItems === 1 ? 'item' : 'items'})</span>
-              <span style={{ fontWeight: 700, color: '#1F1A17' }}>₹{subtotal.toLocaleString('en-IN')}</span>
+              <span style={{ fontWeight: 700, color: 'var(--color-text-primary)' }}>₹{subtotal.toLocaleString('en-IN')}</span>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px', fontSize: '0.82rem', color: '#6B635B' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px', fontSize: '0.82rem', color: 'var(--color-text-secondary)' }}>
               <span>Shipping</span>
-              <span style={{ color: '#16A34A', fontWeight: 700 }}>FREE</span>
+              <span style={{ color: 'var(--color-primary)', fontWeight: 700 }}>FREE</span>
             </div>
             <div
               style={{
@@ -259,8 +261,8 @@ export default function CartDrawer() {
                 marginBottom: '14px',
                 fontSize: '1.02rem',
                 fontWeight: 800,
-                color: '#520612',
-                borderTop: '1px solid #F3ECE1',
+                color: 'var(--color-primary)',
+                borderTop: '1px solid var(--color-border)',
                 paddingTop: '10px'
               }}
             >
@@ -271,7 +273,7 @@ export default function CartDrawer() {
             <button
               type="button"
               onClick={handleProceedToCheckout}
-              className="btn-maroon"
+              className="btn-purple"
               style={{
                 width: '100%',
                 minHeight: '48px',

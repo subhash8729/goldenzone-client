@@ -62,22 +62,20 @@ export default function OrderTrackingPage({ settings = {} }) {
     setSearchParams(next);
   };
 
-  const companyAddress = settings.company_address || 'Jyoti Nagar, Sanchore, Rajasthan, Jalore';
-  const companyPincode = settings.company_pincode || '343041';
-
-  // Payment Successful Confirmation View (matches uploaded image 2 left)
+  // Payment Successful Confirmation View
   if (isConfirmedView && order && !loading) {
     const paidAmount = order.payment_mode === 'COD' ? order.advance_amount : order.total_amount;
     return (
-      <div style={{ maxWidth: '540px', margin: '0 auto', padding: '20px 14px 44px' }}>
+      <div style={{ maxWidth: '540px', margin: '0 auto', padding: '20px 14px 40px' }}>
         <div style={{ textAlign: 'center', marginBottom: '20px' }}>
           <div
             style={{
               width: '56px',
               height: '56px',
               borderRadius: '50%',
-              backgroundColor: '#DCFCE7',
-              color: '#16A34A',
+              backgroundColor: 'var(--color-surface-purple)',
+              border: '1px solid var(--color-border)',
+              color: 'var(--color-primary)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -86,10 +84,10 @@ export default function OrderTrackingPage({ settings = {} }) {
           >
             <Check size={28} strokeWidth={2.8} aria-hidden="true" />
           </div>
-          <h1 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#3A0610', marginBottom: '4px' }}>
+          <h1 style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--color-text-primary)', marginBottom: '4px' }}>
             Payment Successful
           </h1>
-          <p style={{ fontSize: '0.84rem', color: '#6B635B' }}>
+          <p style={{ fontSize: '0.84rem', color: 'var(--color-text-secondary)' }}>
             Your order #{order.order_number} has been placed successfully.
           </p>
         </div>
@@ -97,30 +95,31 @@ export default function OrderTrackingPage({ settings = {} }) {
         {/* Payment Summary Card */}
         <div
           style={{
-            backgroundColor: '#FFFFFF',
+            backgroundColor: 'var(--color-white)',
             borderRadius: '18px',
-            border: '1px solid #EDE6DC',
+            border: '1px solid var(--color-border)',
             padding: '16px',
             marginBottom: '14px',
-            boxShadow: '0 4px 16px rgba(82, 6, 18, 0.04)'
+            boxShadow: '0 4px 16px rgba(81, 1, 147, 0.04)'
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px', fontSize: '0.86rem' }}>
-            <span style={{ color: '#6B635B' }}>Total Paid</span>
-            <strong style={{ color: '#1F1A17', fontSize: '0.96rem' }}>₹{Number(paidAmount || 0).toLocaleString('en-IN')}</strong>
+            <span style={{ color: 'var(--color-text-secondary)' }}>Total Paid</span>
+            <strong style={{ color: 'var(--color-text-primary)', fontSize: '0.96rem' }}>₹{Number(paidAmount || 0).toLocaleString('en-IN')}</strong>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px', fontSize: '0.86rem' }}>
-            <span style={{ color: '#6B635B' }}>Payment Method</span>
-            <span style={{ fontWeight: 700, color: '#1F1A17' }}>
+            <span style={{ color: 'var(--color-text-secondary)' }}>Payment Method</span>
+            <span style={{ fontWeight: 700, color: 'var(--color-text-primary)' }}>
               {order.payment_mode === 'COD' ? 'COD Advance (Razorpay)' : 'Online (Razorpay)'}
             </span>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.86rem' }}>
-            <span style={{ color: '#6B635B' }}>Status</span>
+            <span style={{ color: 'var(--color-text-secondary)' }}>Status</span>
             <span
               style={{
-                backgroundColor: '#DCFCE7',
-                color: '#166534',
+                backgroundColor: 'var(--color-surface-purple)',
+                color: 'var(--color-primary)',
+                border: '1px solid var(--color-border)',
                 padding: '3px 12px',
                 borderRadius: '9999px',
                 fontSize: '0.76rem',
@@ -135,9 +134,9 @@ export default function OrderTrackingPage({ settings = {} }) {
         {/* Delivery Address Card */}
         <div
           style={{
-            backgroundColor: '#FFFFFF',
+            backgroundColor: 'var(--color-white)',
             borderRadius: '18px',
-            border: '1px solid #EDE6DC',
+            border: '1px solid var(--color-border)',
             padding: '16px',
             marginBottom: '16px',
             fontSize: '0.84rem',
@@ -145,83 +144,56 @@ export default function OrderTrackingPage({ settings = {} }) {
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-            <MapPin size={17} color="#520612" aria-hidden="true" />
-            <h2 style={{ fontSize: '0.92rem', fontWeight: 800, color: '#3A0610' }}>Delivery Address</h2>
+            <MapPin size={17} color="var(--color-primary)" aria-hidden="true" />
+            <h2 style={{ fontSize: '0.92rem', fontWeight: 800, color: 'var(--color-primary)' }}>Delivery Address</h2>
           </div>
-          <p style={{ fontWeight: 600, color: '#1F1A17' }}>
+          <p style={{ fontWeight: 600, color: 'var(--color-text-primary)' }}>
             {order.full_name && order.full_name !== 'Customer' ? `${order.full_name} ` : ''}(+91 {order.primary_mobile})
           </p>
-          <p style={{ color: '#4B433E' }}>{order.address}</p>
-          <p style={{ color: '#6B635B' }}>PIN: {order.pincode}</p>
+          <p style={{ color: 'var(--color-text-secondary)' }}>{order.address}</p>
+          <p style={{ color: 'var(--color-text-secondary)' }}>PIN: {order.pincode}</p>
         </div>
 
-        {/* Track Order CTA */}
-        <button
-          type="button"
-          onClick={showTrackingView}
-          className="btn-outline"
-          style={{ width: '100%', minHeight: '48px', fontSize: '0.92rem', fontWeight: 700, marginBottom: '20px' }}
-        >
-          <Package size={17} aria-hidden="true" /> Track Order <ArrowRight size={16} aria-hidden="true" />
-        </button>
-
-        {/* Brand Footer Card */}
-        <div
-          style={{
-            background: 'linear-gradient(145deg, #520612 0%, #36030C 100%)',
-            color: '#F3ECE1',
-            borderRadius: '18px',
-            padding: '22px 18px',
-            textAlign: 'center',
-            border: '1px solid rgba(197, 160, 89, 0.35)'
-          }}
-        >
-          <div
-            style={{
-              width: '40px',
-              height: '40px',
-              borderRadius: '10px',
-              overflow: 'hidden',
-              margin: '0 auto 10px',
-              background: 'linear-gradient(135deg, #5B145B 0%, #3E0942 100%)'
-            }}
+        {/* Actions */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+          <button
+            type="button"
+            onClick={showTrackingView}
+            className="btn-purple"
+            style={{ width: '100%', minHeight: '48px', fontSize: '0.92rem', fontWeight: 700 }}
           >
-            <img
-              src={settings.logo_url || 'https://res.cloudinary.com/dgxaol7mz/image/upload/v1789872272/ChatGPT_Image_Sep_19_2026_11_08_00_AM_nrqbem.png'}
-              alt=""
-              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-            />
-          </div>
-          <p style={{ fontSize: '1.05rem', fontWeight: 800, color: '#E8CD90', marginBottom: '6px' }}>Golden Zone</p>
-          <p style={{ fontSize: '0.76rem', color: '#E5DCD0', lineHeight: 1.5, marginBottom: '10px' }}>
-            Thoughtfully designed 1 gram gold-plated jewellery for everyday and occasion wear.
-          </p>
-          <p style={{ fontSize: '0.72rem', color: '#C5A059', fontWeight: 600 }}>
-            {companyAddress} – {companyPincode}
-          </p>
+            <Package size={17} aria-hidden="true" /> Track Order <ArrowRight size={16} aria-hidden="true" />
+          </button>
+          <Link
+            to="/shop"
+            className="btn-outline"
+            style={{ width: '100%', minHeight: '46px', fontSize: '0.88rem', fontWeight: 700 }}
+          >
+            Continue Shopping
+          </Link>
         </div>
       </div>
     );
   }
 
-  // Track Your Order View (matches uploaded image 2 right)
+  // Track Your Order View
   return (
-    <div style={{ maxWidth: '580px', margin: '0 auto', padding: '16px 14px 52px' }}>
+    <div style={{ maxWidth: '580px', margin: '0 auto', padding: '16px 14px 44px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '6px' }}>
         <button
           type="button"
           onClick={() => navigate(-1)}
           aria-label="Go back"
-          style={{ background: 'none', border: 'none', color: '#3A0610', cursor: 'pointer', padding: '6px' }}
+          style={{ background: 'none', border: 'none', color: 'var(--color-primary)', cursor: 'pointer', padding: '6px' }}
         >
           <ArrowLeft size={20} strokeWidth={2.2} aria-hidden="true" />
         </button>
-        <h1 style={{ fontSize: '1.25rem', color: '#3A0610', fontWeight: 800 }}>
+        <h1 style={{ fontSize: '1.25rem', color: 'var(--color-text-primary)', fontWeight: 800 }}>
           Track Your Order
         </h1>
       </div>
 
-      <p style={{ fontSize: '0.80rem', color: '#6B635B', textAlign: 'center', marginBottom: '18px' }}>
+      <p style={{ fontSize: '0.80rem', color: 'var(--color-text-secondary)', textAlign: 'center', marginBottom: '18px' }}>
         Enter your order reference number to track delivery status.
       </p>
 
@@ -232,14 +204,14 @@ export default function OrderTrackingPage({ settings = {} }) {
             style={{
               display: 'flex',
               alignItems: 'center',
-              backgroundColor: '#FFFFFF',
-              border: '1.5px solid #DED5CA',
+              backgroundColor: 'var(--color-white)',
+              border: '1.5px solid var(--color-border)',
               borderRadius: '9999px',
               padding: '4px 6px 4px 14px',
-              boxShadow: '0 2px 8px rgba(82, 6, 18, 0.04)'
+              boxShadow: '0 2px 8px rgba(81, 1, 147, 0.04)'
             }}
           >
-            <Search size={17} color="#8E857C" style={{ marginRight: '8px', flexShrink: 0 }} aria-hidden="true" />
+            <Search size={17} color="var(--color-text-secondary)" style={{ marginRight: '8px', flexShrink: 0 }} aria-hidden="true" />
             <label htmlFor="track-order-input" className="visually-hidden">
               Order reference number
             </label>
@@ -255,7 +227,7 @@ export default function OrderTrackingPage({ settings = {} }) {
                 border: 'none',
                 background: 'transparent',
                 fontSize: '0.94rem',
-                color: '#1F1A17',
+                color: 'var(--color-text-primary)',
                 outline: 'none',
                 fontWeight: 700,
                 padding: '8px 0'
@@ -263,7 +235,7 @@ export default function OrderTrackingPage({ settings = {} }) {
             />
             <button
               type="submit"
-              className="btn-maroon"
+              className="btn-purple"
               style={{ padding: '9px 20px', fontSize: '0.82rem', fontWeight: 700 }}
             >
               Track
@@ -273,7 +245,7 @@ export default function OrderTrackingPage({ settings = {} }) {
       </search>
 
       {loading && (
-        <div style={{ textAlign: 'center', padding: '40px 0', color: '#520612' }}>
+        <div style={{ textAlign: 'center', padding: '40px 0', color: 'var(--color-primary)' }}>
           <p style={{ fontSize: '0.88rem', fontWeight: 600 }}>Fetching parcel status...</p>
         </div>
       )}
@@ -282,9 +254,9 @@ export default function OrderTrackingPage({ settings = {} }) {
         <div
           role="alert"
           style={{
-            backgroundColor: '#FEF2F2',
-            border: '1px solid #FCA5A5',
-            color: '#991B1B',
+            backgroundColor: 'var(--color-surface-purple)',
+            border: '1px solid var(--color-primary)',
+            color: 'var(--color-text-primary)',
             fontSize: '0.84rem',
             padding: '12px 16px',
             borderRadius: '12px',
@@ -303,16 +275,16 @@ export default function OrderTrackingPage({ settings = {} }) {
           style={{
             textAlign: 'center',
             padding: '40px 20px',
-            backgroundColor: '#FFFFFF',
+            backgroundColor: 'var(--color-white)',
             borderRadius: '18px',
-            border: '1px solid #EDE6DC'
+            border: '1px solid var(--color-border)'
           }}
         >
-          <Package size={40} color="#C5A059" style={{ margin: '0 auto 10px' }} aria-hidden="true" />
-          <p style={{ fontSize: '0.90rem', fontWeight: 700, color: '#1F1A17', marginBottom: '4px' }}>
+          <Package size={40} color="var(--color-primary)" style={{ margin: '0 auto 10px' }} aria-hidden="true" />
+          <p style={{ fontSize: '0.90rem', fontWeight: 700, color: 'var(--color-text-primary)', marginBottom: '4px' }}>
             Looking for an order?
           </p>
-          <p style={{ fontSize: '0.80rem', color: '#8E857C', marginBottom: '16px' }}>
+          <p style={{ fontSize: '0.80rem', color: 'var(--color-text-secondary)', marginBottom: '16px' }}>
             Enter your GZ order number above or check your past orders in your account.
           </p>
           <Link to="/profile" className="btn-outline" style={{ padding: '9px 20px', fontSize: '0.82rem' }}>

@@ -236,7 +236,7 @@ export default function CheckoutPage() {
         contact: primaryMobile.replace(/\D/g, '').slice(-10)
       },
       theme: {
-        color: '#520612'
+        color: '#510193'
       },
       modal: {
         ondismiss: function () {
@@ -419,13 +419,13 @@ export default function CheckoutPage() {
   if (cart.length === 0) {
     return (
       <div style={{ maxWidth: '540px', margin: '60px auto', padding: '0 16px', textAlign: 'center' }}>
-        <h1 style={{ fontSize: '1.35rem', color: '#520612', fontWeight: 800, marginBottom: '8px' }}>
+        <h1 style={{ fontSize: '1.35rem', color: 'var(--color-primary)', fontWeight: 800, marginBottom: '8px' }}>
           Your Bag is Empty
         </h1>
-        <p style={{ color: '#6B635B', marginBottom: '20px', fontSize: '0.86rem' }}>
+        <p style={{ color: 'var(--color-text-secondary)', marginBottom: '20px', fontSize: '0.86rem' }}>
           Add jewellery items to your bag before checking out.
         </p>
-        <button type="button" onClick={() => navigate('/shop')} className="btn-maroon">
+        <button type="button" onClick={() => navigate('/shop')} className="btn-purple">
           Explore Collection
         </button>
       </div>
@@ -454,7 +454,7 @@ export default function CheckoutPage() {
           style={{
             background: 'none',
             border: 'none',
-            color: '#3A0610',
+            color: 'var(--color-primary)',
             cursor: 'pointer',
             padding: '6px',
             display: 'flex',
@@ -463,7 +463,7 @@ export default function CheckoutPage() {
         >
           <ArrowLeft size={20} strokeWidth={2.2} aria-hidden="true" />
         </button>
-        <h1 style={{ fontSize: '1.25rem', color: '#3A0610', fontWeight: 800 }}>
+        <h1 style={{ fontSize: '1.25rem', color: 'var(--color-text-primary)', fontWeight: 800 }}>
           {step === 'delivery' ? 'Checkout & Delivery' : 'Select Payment Method'}
         </h1>
       </div>
@@ -498,8 +498,8 @@ export default function CheckoutPage() {
                       width: '28px',
                       height: '28px',
                       borderRadius: '50%',
-                      backgroundColor: isActive || isCompleted ? '#520612' : '#EDE6DC',
-                      color: isActive || isCompleted ? '#FFFFFF' : '#6B635B',
+                      backgroundColor: isActive || isCompleted ? 'var(--color-primary)' : 'var(--color-border)',
+                      color: isActive || isCompleted ? 'var(--color-white)' : 'var(--color-text-secondary)',
                       fontSize: '0.78rem',
                       fontWeight: 800,
                       display: 'flex',
@@ -513,14 +513,14 @@ export default function CheckoutPage() {
                     style={{
                       fontSize: '0.72rem',
                       fontWeight: isActive || isCompleted ? 700 : 500,
-                      color: isActive || isCompleted ? '#3A0610' : '#8E857C'
+                      color: isActive || isCompleted ? 'var(--color-primary)' : 'var(--color-text-secondary)'
                     }}
                   >
                     {s.label}
                   </span>
                 </li>
                 {idx < 2 && (
-                  <li aria-hidden="true" style={{ flex: 1, height: '1.5px', backgroundColor: '#DED5CA', margin: '0 8px 18px' }} />
+                  <li aria-hidden="true" style={{ flex: 1, height: '1.5px', backgroundColor: 'var(--color-border)', margin: '0 8px 18px' }} />
                 )}
               </React.Fragment>
             );
@@ -533,9 +533,9 @@ export default function CheckoutPage() {
         <div
           role="alert"
           style={{
-            backgroundColor: '#FEF2F2',
-            border: '1px solid #FCA5A5',
-            color: '#991B1B',
+            backgroundColor: 'var(--color-surface-purple)',
+            border: '1px solid var(--color-primary)',
+            color: 'var(--color-text-primary)',
             fontSize: '0.84rem',
             padding: '10px 14px',
             borderRadius: '12px',
@@ -545,7 +545,7 @@ export default function CheckoutPage() {
             gap: '8px'
           }}
         >
-          <AlertCircle size={18} style={{ flexShrink: 0 }} aria-hidden="true" />
+          <AlertCircle size={18} color="var(--color-primary)" style={{ flexShrink: 0 }} aria-hidden="true" />
           <span>{orderError}</span>
         </div>
       )}
@@ -555,17 +555,17 @@ export default function CheckoutPage() {
         <form onSubmit={handleContinueToPayment}>
           <div
             style={{
-              backgroundColor: '#FFFFFF',
+              backgroundColor: 'var(--color-white)',
               borderRadius: '18px',
-              border: '1px solid #EDE6DC',
+              border: '1px solid var(--color-border)',
               padding: '20px 16px',
-              boxShadow: '0 4px 16px rgba(82, 6, 18, 0.04)',
+              boxShadow: '0 4px 16px rgba(81, 1, 147, 0.04)',
               marginBottom: '18px'
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
-              <Truck size={18} color="#3A0610" aria-hidden="true" />
-              <h2 style={{ fontSize: '1.05rem', color: '#3A0610', fontWeight: 800 }}>
+              <Truck size={18} color="var(--color-primary)" aria-hidden="true" />
+              <h2 style={{ fontSize: '1.05rem', color: 'var(--color-text-primary)', fontWeight: 800 }}>
                 Delivery Details
               </h2>
             </div>
@@ -575,13 +575,13 @@ export default function CheckoutPage() {
               <div>
                 <label
                   htmlFor="checkout-mobile"
-                  style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#1F1A17', marginBottom: '6px' }}
+                  style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: 'var(--color-text-primary)', marginBottom: '6px' }}
                 >
                   Mobile Number
                 </label>
                 <div className="gz-input-wrap">
-                  <Phone size={17} color="#6B635B" aria-hidden="true" />
-                  <span style={{ fontSize: '0.92rem', fontWeight: 700, color: '#520612' }}>+91</span>
+                  <Phone size={17} color="var(--color-text-secondary)" aria-hidden="true" />
+                  <span style={{ fontSize: '0.92rem', fontWeight: 700, color: 'var(--color-primary)' }}>+91</span>
                   <input
                     id="checkout-mobile"
                     name="mobile"
@@ -602,12 +602,12 @@ export default function CheckoutPage() {
               <div>
                 <label
                   htmlFor="checkout-address"
-                  style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#1F1A17', marginBottom: '6px' }}
+                  style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: 'var(--color-text-primary)', marginBottom: '6px' }}
                 >
                   Address
                 </label>
                 <div className="gz-input-wrap" style={{ alignItems: 'flex-start', paddingTop: '4px', paddingBottom: '4px' }}>
-                  <MapPin size={17} color="#6B635B" style={{ marginTop: '12px', flexShrink: 0 }} aria-hidden="true" />
+                  <MapPin size={17} color="var(--color-text-secondary)" style={{ marginTop: '12px', flexShrink: 0 }} aria-hidden="true" />
                   <textarea
                     id="checkout-address"
                     name="address"
@@ -627,12 +627,12 @@ export default function CheckoutPage() {
               <div>
                 <label
                   htmlFor="checkout-pincode"
-                  style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#1F1A17', marginBottom: '6px' }}
+                  style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: 'var(--color-text-primary)', marginBottom: '6px' }}
                 >
                   PIN Code
                 </label>
                 <div className="gz-input-wrap">
-                  <Hash size={17} color="#6B635B" aria-hidden="true" />
+                  <Hash size={17} color="var(--color-text-secondary)" aria-hidden="true" />
                   <input
                     id="checkout-pincode"
                     name="pincode"
@@ -663,9 +663,9 @@ export default function CheckoutPage() {
                     minHeight: '42px',
                     padding: '8px 20px',
                     borderRadius: '9999px',
-                    border: geoSuccess ? '1px solid #86EFAC' : '1px solid #DED5CA',
-                    backgroundColor: geoSuccess ? '#F0FDF4' : '#FAF7F2',
-                    color: geoSuccess ? '#166534' : '#3A0610',
+                    border: geoSuccess ? '1.5px solid var(--color-primary)' : '1px solid var(--color-border)',
+                    backgroundColor: geoSuccess ? 'var(--color-surface-purple)' : 'var(--color-bg-light)',
+                    color: geoSuccess ? 'var(--color-primary)' : 'var(--color-text-primary)',
                     fontSize: '0.82rem',
                     fontWeight: 700,
                     cursor: geoLoading ? 'wait' : 'pointer'
@@ -681,12 +681,12 @@ export default function CheckoutPage() {
                     </>
                   ) : (
                     <>
-                      <LocateFixed size={15} aria-hidden="true" /> Use Current Location
+                      <LocateFixed size={15} color="var(--color-primary)" aria-hidden="true" /> Use Current Location
                     </>
                   )}
                 </button>
                 {geoError && (
-                  <p style={{ fontSize: '0.74rem', color: '#991B1B', marginTop: '6px' }}>{geoError}</p>
+                  <p style={{ fontSize: '0.74rem', color: 'var(--color-primary)', fontWeight: 600, marginTop: '6px' }}>{geoError}</p>
                 )}
               </div>
             </div>
@@ -694,13 +694,13 @@ export default function CheckoutPage() {
 
           <button
             type="submit"
-            className="btn-maroon"
+            className="btn-purple"
             style={{
               width: '100%',
               minHeight: '50px',
               fontSize: '0.94rem',
               fontWeight: 700,
-              boxShadow: '0 6px 18px rgba(82, 6, 18, 0.25)'
+              boxShadow: '0 6px 18px rgba(81, 1, 147, 0.22)'
             }}
           >
             Continue to Payment <ArrowRight size={17} aria-hidden="true" />
@@ -718,8 +718,8 @@ export default function CheckoutPage() {
                 display: 'flex',
                 alignItems: 'center',
                 gap: '14px',
-                backgroundColor: paymentMode === 'ONLINE' ? '#FBF5F8' : '#FFFFFF',
-                border: paymentMode === 'ONLINE' ? '2px solid #520612' : '1px solid #EDE6DC',
+                backgroundColor: paymentMode === 'ONLINE' ? 'var(--color-surface-purple)' : 'var(--color-white)',
+                border: paymentMode === 'ONLINE' ? '2px solid var(--color-primary)' : '1px solid var(--color-border)',
                 borderRadius: '16px',
                 padding: '16px',
                 cursor: 'pointer'
@@ -731,14 +731,14 @@ export default function CheckoutPage() {
                 value="ONLINE"
                 checked={paymentMode === 'ONLINE'}
                 onChange={() => setPaymentMode('ONLINE')}
-                style={{ accentColor: '#520612', width: '18px', height: '18px', flexShrink: 0 }}
+                style={{ accentColor: '#510193', width: '18px', height: '18px', flexShrink: 0 }}
               />
-              <CreditCard size={22} color="#3A0610" style={{ flexShrink: 0 }} aria-hidden="true" />
+              <CreditCard size={22} color="var(--color-primary)" style={{ flexShrink: 0 }} aria-hidden="true" />
               <div style={{ flex: 1 }}>
-                <span style={{ display: 'block', fontSize: '0.94rem', fontWeight: 800, color: '#1F1A17' }}>
+                <span style={{ display: 'block', fontSize: '0.94rem', fontWeight: 800, color: 'var(--color-text-primary)' }}>
                   Pay Online
                 </span>
-                <span style={{ display: 'block', fontSize: '0.78rem', color: '#6B635B', marginTop: '2px' }}>
+                <span style={{ display: 'block', fontSize: '0.78rem', color: 'var(--color-text-secondary)', marginTop: '2px' }}>
                   UPI, Cards, Net Banking
                 </span>
               </div>
@@ -750,8 +750,8 @@ export default function CheckoutPage() {
                 display: 'flex',
                 alignItems: 'center',
                 gap: '14px',
-                backgroundColor: paymentMode === 'COD' ? '#FBF5F8' : '#FFFFFF',
-                border: paymentMode === 'COD' ? '2px solid #520612' : '1px solid #EDE6DC',
+                backgroundColor: paymentMode === 'COD' ? 'var(--color-surface-purple)' : 'var(--color-white)',
+                border: paymentMode === 'COD' ? '2px solid var(--color-primary)' : '1px solid var(--color-border)',
                 borderRadius: '16px',
                 padding: '16px',
                 cursor: 'pointer'
@@ -763,14 +763,14 @@ export default function CheckoutPage() {
                 value="COD"
                 checked={paymentMode === 'COD'}
                 onChange={() => setPaymentMode('COD')}
-                style={{ accentColor: '#520612', width: '18px', height: '18px', flexShrink: 0 }}
+                style={{ accentColor: '#510193', width: '18px', height: '18px', flexShrink: 0 }}
               />
-              <Banknote size={22} color="#3A0610" style={{ flexShrink: 0 }} aria-hidden="true" />
+              <Banknote size={22} color="var(--color-primary)" style={{ flexShrink: 0 }} aria-hidden="true" />
               <div style={{ flex: 1 }}>
-                <span style={{ display: 'block', fontSize: '0.94rem', fontWeight: 800, color: '#1F1A17' }}>
+                <span style={{ display: 'block', fontSize: '0.94rem', fontWeight: 800, color: 'var(--color-text-primary)' }}>
                   Cash on Delivery
                 </span>
-                <span style={{ display: 'block', fontSize: '0.78rem', color: '#6B635B', marginTop: '2px' }}>
+                <span style={{ display: 'block', fontSize: '0.78rem', color: 'var(--color-text-secondary)', marginTop: '2px' }}>
                   Pay ₹{codAdvance} now, rest on delivery
                 </span>
               </div>
@@ -780,20 +780,20 @@ export default function CheckoutPage() {
           {/* Simple Amount Summary */}
           <div
             style={{
-              borderTop: '1px solid #E8E2D9',
-              borderBottom: '1px solid #E8E2D9',
+              borderTop: '1px solid var(--color-border)',
+              borderBottom: '1px solid var(--color-border)',
               padding: '14px 4px',
               marginBottom: '20px'
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-              <span style={{ fontSize: '0.94rem', fontWeight: 700, color: '#1F1A17' }}>Total Amount</span>
-              <span style={{ fontSize: '1.15rem', fontWeight: 800, color: '#520612' }}>
+              <span style={{ fontSize: '0.94rem', fontWeight: 700, color: 'var(--color-text-primary)' }}>Total Amount</span>
+              <span style={{ fontSize: '1.15rem', fontWeight: 800, color: 'var(--color-primary)' }}>
                 ₹{total.toLocaleString('en-IN')}
               </span>
             </div>
             {paymentMode === 'COD' && codRemaining > 0 && (
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', color: '#6B635B', marginTop: '6px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', color: 'var(--color-text-secondary)', marginTop: '6px' }}>
                 <span>Payable now (₹{codAdvance}) + On delivery (₹{codRemaining.toLocaleString('en-IN')})</span>
               </div>
             )}
@@ -806,7 +806,7 @@ export default function CheckoutPage() {
                 type="button"
                 onClick={handleRetryPayment}
                 disabled={submitting || verifying}
-                className="btn-maroon"
+                className="btn-purple"
                 style={{ width: '100%', minHeight: '50px', fontSize: '0.94rem', fontWeight: 700 }}
               >
                 <RefreshCw size={16} aria-hidden="true" /> Retry Payment (₹{(pendingOrderInfo.payableAmount || payableNow).toLocaleString('en-IN')})
@@ -824,13 +824,13 @@ export default function CheckoutPage() {
             <button
               type="submit"
               disabled={submitting || verifying}
-              className="btn-maroon"
+              className="btn-purple"
               style={{
                 width: '100%',
                 minHeight: '50px',
                 fontSize: '0.96rem',
                 fontWeight: 700,
-                boxShadow: '0 6px 18px rgba(82, 6, 18, 0.25)'
+                boxShadow: '0 6px 18px rgba(81, 1, 147, 0.22)'
               }}
             >
               {verifying ? (

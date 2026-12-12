@@ -123,7 +123,7 @@ export default function ShopPage({ categories = [] }) {
             style={{
               background: 'none',
               border: 'none',
-              color: '#3A0610',
+              color: 'var(--color-primary)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -136,7 +136,7 @@ export default function ShopPage({ categories = [] }) {
           <h1
             style={{
               fontSize: 'clamp(1.2rem, 3.8vw, 1.5rem)',
-              color: '#3A0610',
+              color: 'var(--color-text-primary)',
               fontWeight: 800,
               letterSpacing: '-0.01em'
             }}
@@ -145,7 +145,7 @@ export default function ShopPage({ categories = [] }) {
           </h1>
         </div>
 
-        <span style={{ fontSize: '0.80rem', color: '#6B635B', fontWeight: 600 }}>
+        <span style={{ fontSize: '0.80rem', color: 'var(--color-text-secondary)', fontWeight: 600 }}>
           {pagination.totalItems} {pagination.totalItems === 1 ? 'Product' : 'Products'}
         </span>
       </div>
@@ -170,9 +170,9 @@ export default function ShopPage({ categories = [] }) {
               display: 'inline-flex',
               alignItems: 'center',
               gap: '6px',
-              backgroundColor: isFilterOpen || currentMaxPrice ? '#520612' : '#FFFFFF',
-              color: isFilterOpen || currentMaxPrice ? '#FFFFFF' : '#1F1A17',
-              border: '1px solid #DED5CA',
+              backgroundColor: isFilterOpen || currentMaxPrice ? 'var(--color-primary)' : 'var(--color-white)',
+              color: isFilterOpen || currentMaxPrice ? 'var(--color-white)' : 'var(--color-text-primary)',
+              border: isFilterOpen || currentMaxPrice ? '1px solid var(--color-primary)' : '1px solid var(--color-border)',
               borderRadius: '10px',
               padding: '7px 12px',
               fontSize: '0.80rem',
@@ -192,13 +192,13 @@ export default function ShopPage({ categories = [] }) {
             value={currentSort}
             onChange={(e) => handleSortChange(e.target.value)}
             style={{
-              backgroundColor: '#FFFFFF',
-              border: '1px solid #DED5CA',
+              backgroundColor: 'var(--color-white)',
+              border: '1px solid var(--color-border)',
               borderRadius: '10px',
               padding: '7px 12px',
               fontSize: '0.80rem',
               fontWeight: 600,
-              color: '#1F1A17',
+              color: 'var(--color-text-primary)',
               cursor: 'pointer'
             }}
           >
@@ -215,13 +215,13 @@ export default function ShopPage({ categories = [] }) {
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                backgroundColor: '#FFFFFF',
-                border: '1px solid #DED5CA',
+                backgroundColor: 'var(--color-white)',
+                border: '1px solid var(--color-border)',
                 borderRadius: '9999px',
                 padding: '4px 12px'
               }}
             >
-              <Search size={15} color="#8E857C" style={{ marginRight: '8px', flexShrink: 0 }} aria-hidden="true" />
+              <Search size={15} color="var(--color-text-secondary)" style={{ marginRight: '8px', flexShrink: 0 }} aria-hidden="true" />
               <label htmlFor="shop-search-input" className="visually-hidden">
                 Search in collection
               </label>
@@ -237,7 +237,7 @@ export default function ShopPage({ categories = [] }) {
                   border: 'none',
                   background: 'transparent',
                   fontSize: '0.90rem',
-                  color: '#1F1A17',
+                  color: 'var(--color-text-primary)',
                   outline: 'none',
                   padding: '4px 0'
                 }}
@@ -252,7 +252,7 @@ export default function ShopPage({ categories = [] }) {
                     newParams.delete('search');
                     setSearchParams(newParams);
                   }}
-                  style={{ background: 'none', border: 'none', color: '#8E857C', cursor: 'pointer', padding: '2px' }}
+                  style={{ background: 'none', border: 'none', color: 'var(--color-text-secondary)', cursor: 'pointer', padding: '2px' }}
                 >
                   <X size={14} aria-hidden="true" />
                 </button>
@@ -262,26 +262,26 @@ export default function ShopPage({ categories = [] }) {
         </search>
       </div>
 
-      {/* Expandable Filter Panel (Price + Category quick pills) */}
+      {/* Expandable Filter Panel */}
       {isFilterOpen && (
         <div
           className="animate-dropdown"
           style={{
-            backgroundColor: '#FFFFFF',
-            border: '1px solid #EDE6DC',
+            backgroundColor: 'var(--color-white)',
+            border: '1px solid var(--color-border)',
             borderRadius: '14px',
             padding: '14px',
             marginBottom: '14px',
-            boxShadow: '0 4px 14px rgba(82, 6, 18, 0.05)'
+            boxShadow: '0 4px 14px rgba(81, 1, 147, 0.05)'
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-            <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#520612' }}>Price Budget</span>
+            <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--color-primary)' }}>Price Budget</span>
             {currentMaxPrice && (
               <button
                 type="button"
                 onClick={() => handleMaxPriceChange('')}
-                style={{ background: 'none', border: 'none', fontSize: '0.76rem', color: '#520612', fontWeight: 600, cursor: 'pointer', textDecoration: 'underline' }}
+                style={{ background: 'none', border: 'none', fontSize: '0.76rem', color: 'var(--color-primary)', fontWeight: 600, cursor: 'pointer', textDecoration: 'underline' }}
               >
                 Clear price
               </button>
@@ -306,9 +306,9 @@ export default function ShopPage({ categories = [] }) {
                     borderRadius: '9999px',
                     fontSize: '0.76rem',
                     fontWeight: 600,
-                    border: active ? '1.5px solid #520612' : '1px solid #D4C9BC',
-                    backgroundColor: active ? '#520612' : '#FAF7F2',
-                    color: active ? '#FFFFFF' : '#1F1A17',
+                    border: active ? '1.5px solid var(--color-primary)' : '1px solid var(--color-border)',
+                    backgroundColor: active ? 'var(--color-primary)' : 'var(--color-bg-light)',
+                    color: active ? 'var(--color-white)' : 'var(--color-text-primary)',
                     cursor: 'pointer'
                   }}
                 >
@@ -339,9 +339,9 @@ export default function ShopPage({ categories = [] }) {
             borderRadius: '9999px',
             fontSize: '0.78rem',
             fontWeight: 700,
-            border: !currentCategory ? '1.5px solid #520612' : '1px solid #D4C9BC',
-            backgroundColor: !currentCategory ? '#520612' : '#FFFFFF',
-            color: !currentCategory ? '#FFFFFF' : '#1F1A17',
+            border: !currentCategory ? '1.5px solid var(--color-primary)' : '1px solid var(--color-border)',
+            backgroundColor: !currentCategory ? 'var(--color-primary)' : 'var(--color-white)',
+            color: !currentCategory ? 'var(--color-white)' : 'var(--color-text-primary)',
             cursor: 'pointer',
             flexShrink: 0
           }}
@@ -358,9 +358,9 @@ export default function ShopPage({ categories = [] }) {
               borderRadius: '9999px',
               fontSize: '0.78rem',
               fontWeight: 700,
-              border: currentCategory === cat.slug ? '1.5px solid #520612' : '1px solid #D4C9BC',
-              backgroundColor: currentCategory === cat.slug ? '#520612' : '#FFFFFF',
-              color: currentCategory === cat.slug ? '#FFFFFF' : '#1F1A17',
+              border: currentCategory === cat.slug ? '1.5px solid var(--color-primary)' : '1px solid var(--color-border)',
+              backgroundColor: currentCategory === cat.slug ? 'var(--color-primary)' : 'var(--color-white)',
+              color: currentCategory === cat.slug ? 'var(--color-white)' : 'var(--color-text-primary)',
               cursor: 'pointer',
               flexShrink: 0
             }}
@@ -378,13 +378,13 @@ export default function ShopPage({ categories = [] }) {
           style={{
             textAlign: 'center',
             padding: '54px 16px',
-            backgroundColor: '#FFFFFF',
+            backgroundColor: 'var(--color-white)',
             borderRadius: '16px',
-            border: '1px solid #EDE6DC',
-            color: '#8E857C'
+            border: '1px solid var(--color-border)',
+            color: 'var(--color-text-secondary)'
           }}
         >
-          <h2 style={{ fontSize: '1.05rem', color: '#1F1A17', fontWeight: 700, marginBottom: '6px' }}>
+          <h2 style={{ fontSize: '1.05rem', color: 'var(--color-text-primary)', fontWeight: 700, marginBottom: '6px' }}>
             No jewellery pieces found
           </h2>
           <p style={{ fontSize: '0.82rem', marginBottom: '16px' }}>
@@ -396,7 +396,7 @@ export default function ShopPage({ categories = [] }) {
               setLocalSearch('');
               setSearchParams(new URLSearchParams());
             }}
-            className="btn-maroon"
+            className="btn-purple"
             style={{ padding: '9px 22px', fontSize: '0.82rem' }}
           >
             Reset Filters
@@ -429,9 +429,9 @@ export default function ShopPage({ categories = [] }) {
             style={{
               padding: '8px 12px',
               borderRadius: '10px',
-              border: '1px solid #D4C9BC',
-              backgroundColor: '#FFFFFF',
-              color: currentPage <= 1 ? '#D4C9BC' : '#520612',
+              border: '1px solid var(--color-border)',
+              backgroundColor: 'var(--color-white)',
+              color: currentPage <= 1 ? 'var(--color-border)' : 'var(--color-primary)',
               cursor: currentPage <= 1 ? 'not-allowed' : 'pointer'
             }}
           >
@@ -449,9 +449,9 @@ export default function ShopPage({ categories = [] }) {
                   width: '36px',
                   height: '36px',
                   borderRadius: '50%',
-                  border: currentPage === pageNum ? '1.5px solid #520612' : '1px solid #D4C9BC',
-                  backgroundColor: currentPage === pageNum ? '#520612' : '#FFFFFF',
-                  color: currentPage === pageNum ? '#FFFFFF' : '#1F1A17',
+                  border: currentPage === pageNum ? '1.5px solid var(--color-primary)' : '1px solid var(--color-border)',
+                  backgroundColor: currentPage === pageNum ? 'var(--color-primary)' : 'var(--color-white)',
+                  color: currentPage === pageNum ? 'var(--color-white)' : 'var(--color-text-primary)',
                   fontSize: '0.84rem',
                   fontWeight: 700,
                   cursor: 'pointer'
@@ -470,9 +470,9 @@ export default function ShopPage({ categories = [] }) {
             style={{
               padding: '8px 12px',
               borderRadius: '10px',
-              border: '1px solid #D4C9BC',
-              backgroundColor: '#FFFFFF',
-              color: currentPage >= pagination.totalPages ? '#D4C9BC' : '#520612',
+              border: '1px solid var(--color-border)',
+              backgroundColor: 'var(--color-white)',
+              color: currentPage >= pagination.totalPages ? 'var(--color-border)' : 'var(--color-primary)',
               cursor: currentPage >= pagination.totalPages ? 'not-allowed' : 'pointer'
             }}
           >

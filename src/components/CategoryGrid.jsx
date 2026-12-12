@@ -1,6 +1,5 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
 
 const FALLBACK_IMAGE =
   'https://pashupati.co/cdn/shop/files/B35A6888-45CE-4752-A4A2-7951A478EA61.jpg?v=1775994142&width=600';
@@ -9,21 +8,20 @@ export default function CategoryGrid({ categories = [] }) {
   if (!categories || categories.length === 0) return null;
 
   return (
-    <section style={{ padding: '18px 14px 10px', maxWidth: '1200px', margin: '0 auto' }}>
+    <section style={{ padding: '16px 14px 8px', maxWidth: '1200px', margin: '0 auto' }}>
       <div
         style={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          marginBottom: '14px'
+          marginBottom: '12px'
         }}
       >
         <h2
           style={{
-            fontSize: '1.15rem',
-            color: '#3A0610',
-            fontWeight: 800,
-            letterSpacing: '-0.01em'
+            fontSize: '1.05rem',
+            color: 'var(--color-text-primary)',
+            fontWeight: 700
           }}
         >
           Shop by Category
@@ -31,21 +29,18 @@ export default function CategoryGrid({ categories = [] }) {
         <Link
           to="/categories"
           style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '4px',
-            fontSize: '0.80rem',
+            fontSize: '0.78rem',
             fontWeight: 700,
-            color: '#520612',
+            color: 'var(--color-primary)',
             textDecoration: 'none'
           }}
         >
-          View All <ArrowRight size={14} aria-hidden="true" />
+          View All
         </Link>
       </div>
 
-      <div className="gz-category-strip">
-        {categories.slice(0, 6).map((cat) => (
+      <div className="no-scrollbar gz-category-scroll">
+        {categories.map((cat) => (
           <Link
             key={cat.id}
             to={`/shop?category=${cat.slug}`}
@@ -54,22 +49,23 @@ export default function CategoryGrid({ categories = [] }) {
               flexDirection: 'column',
               alignItems: 'center',
               textDecoration: 'none',
-              backgroundColor: '#FFFFFF',
-              borderRadius: '14px',
-              border: '1px solid #EDE6DC',
-              padding: '8px 6px 10px',
-              boxShadow: '0 2px 8px rgba(82, 6, 18, 0.03)',
-              transition: 'transform 0.2s ease, box-shadow 0.2s ease'
+              flexShrink: 0,
+              width: '66px'
             }}
           >
             <div
               style={{
-                width: '100%',
-                aspectRatio: '1 / 1',
-                borderRadius: '10px',
+                width: '58px',
+                height: '58px',
+                borderRadius: '50%',
                 overflow: 'hidden',
-                backgroundColor: '#F7F1E8',
-                marginBottom: '7px'
+                backgroundColor: 'var(--color-surface-purple)',
+                border: '1.5px solid var(--color-border)',
+                boxShadow: '0 2px 8px rgba(81, 1, 147, 0.06)',
+                padding: '2px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center'
               }}
             >
               <img
@@ -79,6 +75,7 @@ export default function CategoryGrid({ categories = [] }) {
                   width: '100%',
                   height: '100%',
                   objectFit: 'cover',
+                  borderRadius: '50%',
                   display: 'block'
                 }}
                 loading="lazy"
@@ -86,14 +83,15 @@ export default function CategoryGrid({ categories = [] }) {
             </div>
             <span
               style={{
-                fontSize: '0.78rem',
-                fontWeight: 700,
-                color: '#1F1A17',
+                marginTop: '6px',
+                fontSize: '0.72rem',
+                fontWeight: 600,
+                color: 'var(--color-text-primary)',
                 textAlign: 'center',
                 whiteSpace: 'nowrap',
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
-                maxWidth: '100%'
+                maxWidth: '66px'
               }}
             >
               {cat.name}

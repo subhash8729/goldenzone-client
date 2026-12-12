@@ -63,13 +63,13 @@ export default function ProfilePage({ settings = {} }) {
   if (!isAuthenticated) {
     return (
       <div style={{ maxWidth: '420px', margin: '64px auto', padding: '0 16px', textAlign: 'center' }}>
-        <h1 style={{ fontSize: '1.35rem', color: '#520612', fontWeight: 800, marginBottom: '8px' }}>
+        <h1 style={{ fontSize: '1.35rem', color: 'var(--color-primary)', fontWeight: 800, marginBottom: '8px' }}>
           Customer Account
         </h1>
-        <p style={{ color: '#6B635B', marginBottom: '20px', fontSize: '0.86rem' }}>
+        <p style={{ color: 'var(--color-text-secondary)', marginBottom: '20px', fontSize: '0.86rem' }}>
           Log in with your mobile number to view orders, saved address, and wishlist.
         </p>
-        <button type="button" onClick={openAuthModal} className="btn-maroon" style={{ minHeight: '46px' }}>
+        <button type="button" onClick={openAuthModal} className="btn-purple" style={{ minHeight: '46px' }}>
           Login / Register
         </button>
       </div>
@@ -114,12 +114,12 @@ export default function ProfilePage({ settings = {} }) {
   ];
 
   return (
-    <div style={{ maxWidth: '640px', margin: '0 auto', padding: '16px 14px 56px' }}>
-      {/* Maroon Profile Header Card matching reference */}
+    <div style={{ maxWidth: '640px', margin: '0 auto', padding: '16px 14px 48px' }}>
+      {/* Purple Profile Header Card */}
       <div
         style={{
-          background: 'linear-gradient(135deg, #520612 0%, #3E030C 100%)',
-          color: '#FFFFFF',
+          backgroundColor: 'var(--color-primary)',
+          color: 'var(--color-white)',
           borderRadius: '18px',
           padding: '18px 16px',
           display: 'flex',
@@ -127,7 +127,7 @@ export default function ProfilePage({ settings = {} }) {
           justifyContent: 'space-between',
           gap: '12px',
           marginBottom: '16px',
-          boxShadow: '0 8px 20px rgba(82, 6, 18, 0.2)'
+          boxShadow: '0 6px 18px rgba(81, 1, 147, 0.16)'
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
@@ -136,9 +136,9 @@ export default function ProfilePage({ settings = {} }) {
               width: '48px',
               height: '48px',
               borderRadius: '50%',
-              backgroundColor: 'rgba(255, 255, 255, 0.16)',
+              backgroundColor: 'rgba(255, 255, 255, 0.18)',
               border: '1.5px solid rgba(255, 255, 255, 0.35)',
-              color: '#FFFFFF',
+              color: 'var(--color-white)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -150,10 +150,10 @@ export default function ProfilePage({ settings = {} }) {
             {avatarInitial}
           </div>
           <div style={{ minWidth: 0 }}>
-            <h1 style={{ fontSize: '1.08rem', fontWeight: 800, color: '#FFFFFF', lineHeight: 1.2 }}>
+            <h1 style={{ fontSize: '1.08rem', fontWeight: 800, color: 'var(--color-white)', lineHeight: 1.2 }}>
               {displayName}
             </h1>
-            <p style={{ fontSize: '0.78rem', color: '#F3ECE1', opacity: 0.9, marginTop: '2px' }}>
+            <p style={{ fontSize: '0.78rem', color: 'rgba(255, 255, 255, 0.86)', marginTop: '2px' }}>
               +91 {user?.mobile_number}
             </p>
           </div>
@@ -166,9 +166,9 @@ export default function ProfilePage({ settings = {} }) {
             navigate('/');
           }}
           style={{
-            backgroundColor: 'rgba(255, 255, 255, 0.14)',
-            border: '1px solid rgba(255, 255, 255, 0.28)',
-            color: '#FFFFFF',
+            backgroundColor: 'rgba(255, 255, 255, 0.16)',
+            border: '1px solid rgba(255, 255, 255, 0.32)',
+            color: 'var(--color-white)',
             padding: '7px 14px',
             borderRadius: '9999px',
             fontSize: '0.76rem',
@@ -184,15 +184,15 @@ export default function ProfilePage({ settings = {} }) {
         </button>
       </div>
 
-      {/* Menu List Card matching reference */}
+      {/* Menu List Card */}
       <div
         style={{
-          backgroundColor: '#FFFFFF',
+          backgroundColor: 'var(--color-white)',
           borderRadius: '18px',
-          border: '1px solid #EDE6DC',
+          border: '1px solid var(--color-border)',
           overflow: 'hidden',
           marginBottom: '18px',
-          boxShadow: '0 2px 10px rgba(82, 6, 18, 0.03)'
+          boxShadow: '0 2px 10px rgba(81, 1, 147, 0.03)'
         }}
       >
         {menuRows.map((row, idx) => {
@@ -206,25 +206,25 @@ export default function ProfilePage({ settings = {} }) {
               aria-expanded={active}
               style={{
                 width: '100%',
-                background: active ? '#FBF7F9' : '#FFFFFF',
+                background: active ? 'var(--color-surface-purple)' : 'var(--color-white)',
                 border: 'none',
-                borderBottom: idx === menuRows.length - 1 ? 'none' : '1px solid #F3ECE1',
+                borderBottom: idx === menuRows.length - 1 ? 'none' : '1px solid var(--color-border)',
                 padding: '15px 16px',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 cursor: 'pointer',
                 textAlign: 'left',
-                color: '#1F1A17'
+                color: 'var(--color-text-primary)'
               }}
             >
               <span style={{ display: 'flex', alignItems: 'center', gap: '12px', fontSize: '0.90rem', fontWeight: 700 }}>
-                <Icon size={18} color="#520612" aria-hidden="true" />
+                <Icon size={18} color="var(--color-primary)" aria-hidden="true" />
                 <span>{row.label}</span>
               </span>
               <ChevronRight
                 size={17}
-                color="#8E857C"
+                color="var(--color-text-secondary)"
                 style={{ transform: active ? 'rotate(90deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }}
                 aria-hidden="true"
               />
@@ -237,9 +237,9 @@ export default function ProfilePage({ settings = {} }) {
         <div
           role="status"
           style={{
-            backgroundColor: '#DCFCE7',
-            border: '1px solid #86EFAC',
-            color: '#166534',
+            backgroundColor: 'var(--color-surface-purple)',
+            border: '1px solid var(--color-primary)',
+            color: 'var(--color-primary)',
             fontSize: '0.80rem',
             padding: '10px 14px',
             borderRadius: '12px',
@@ -259,19 +259,19 @@ export default function ProfilePage({ settings = {} }) {
         <form
           onSubmit={handleSaveProfile}
           style={{
-            backgroundColor: '#FFFFFF',
+            backgroundColor: 'var(--color-white)',
             borderRadius: '18px',
-            border: '1px solid #EDE6DC',
+            border: '1px solid var(--color-border)',
             padding: '18px 16px',
             marginBottom: '20px'
           }}
         >
-          <h2 style={{ fontSize: '1rem', fontWeight: 800, color: '#3A0610', marginBottom: '12px' }}>
+          <h2 style={{ fontSize: '1rem', fontWeight: 800, color: 'var(--color-primary)', marginBottom: '12px' }}>
             Saved Delivery Address
           </h2>
           <div style={{ display: 'grid', gap: '12px' }}>
             <div>
-              <label htmlFor="prof-address" style={{ display: 'block', fontSize: '0.76rem', fontWeight: 700, marginBottom: '4px' }}>
+              <label htmlFor="prof-address" style={{ display: 'block', fontSize: '0.76rem', fontWeight: 700, color: 'var(--color-text-primary)', marginBottom: '4px' }}>
                 Address / Area
               </label>
               <textarea
@@ -283,15 +283,16 @@ export default function ProfilePage({ settings = {} }) {
                 style={{
                   width: '100%',
                   padding: '10px 12px',
-                  border: '1.5px solid #D4C9BC',
+                  border: '1.5px solid var(--color-border)',
                   borderRadius: '10px',
                   fontSize: '1rem',
-                  backgroundColor: '#FAF7F2'
+                  color: 'var(--color-text-primary)',
+                  backgroundColor: 'var(--color-bg-light)'
                 }}
               />
             </div>
             <div>
-              <label htmlFor="prof-pincode" style={{ display: 'block', fontSize: '0.76rem', fontWeight: 700, marginBottom: '4px' }}>
+              <label htmlFor="prof-pincode" style={{ display: 'block', fontSize: '0.76rem', fontWeight: 700, color: 'var(--color-text-primary)', marginBottom: '4px' }}>
                 PIN Code
               </label>
               <input
@@ -305,14 +306,15 @@ export default function ProfilePage({ settings = {} }) {
                 style={{
                   width: '100%',
                   padding: '10px 12px',
-                  border: '1.5px solid #D4C9BC',
+                  border: '1.5px solid var(--color-border)',
                   borderRadius: '10px',
                   fontSize: '1rem',
-                  backgroundColor: '#FAF7F2'
+                  color: 'var(--color-text-primary)',
+                  backgroundColor: 'var(--color-bg-light)'
                 }}
               />
             </div>
-            <button type="submit" disabled={saving} className="btn-maroon" style={{ width: 'fit-content', padding: '10px 20px', fontSize: '0.84rem' }}>
+            <button type="submit" disabled={saving} className="btn-purple" style={{ width: 'fit-content', padding: '10px 20px', fontSize: '0.84rem' }}>
               <Save size={15} aria-hidden="true" /> {saving ? 'Saving...' : 'Save Address'}
             </button>
           </div>
@@ -323,19 +325,19 @@ export default function ProfilePage({ settings = {} }) {
         <form
           onSubmit={handleSaveProfile}
           style={{
-            backgroundColor: '#FFFFFF',
+            backgroundColor: 'var(--color-white)',
             borderRadius: '18px',
-            border: '1px solid #EDE6DC',
+            border: '1px solid var(--color-border)',
             padding: '18px 16px',
             marginBottom: '20px'
           }}
         >
-          <h2 style={{ fontSize: '1rem', fontWeight: 800, color: '#3A0610', marginBottom: '12px' }}>
+          <h2 style={{ fontSize: '1rem', fontWeight: 800, color: 'var(--color-primary)', marginBottom: '12px' }}>
             Account Details
           </h2>
           <div style={{ display: 'grid', gap: '12px' }}>
             <div>
-              <label htmlFor="prof-name" style={{ display: 'block', fontSize: '0.76rem', fontWeight: 700, marginBottom: '4px' }}>
+              <label htmlFor="prof-name" style={{ display: 'block', fontSize: '0.76rem', fontWeight: 700, color: 'var(--color-text-primary)', marginBottom: '4px' }}>
                 Full Name
               </label>
               <input
@@ -347,15 +349,16 @@ export default function ProfilePage({ settings = {} }) {
                 style={{
                   width: '100%',
                   padding: '10px 12px',
-                  border: '1.5px solid #D4C9BC',
+                  border: '1.5px solid var(--color-border)',
                   borderRadius: '10px',
                   fontSize: '1rem',
-                  backgroundColor: '#FAF7F2'
+                  color: 'var(--color-text-primary)',
+                  backgroundColor: 'var(--color-bg-light)'
                 }}
               />
             </div>
             <div>
-              <label htmlFor="prof-sec-mobile" style={{ display: 'block', fontSize: '0.76rem', fontWeight: 700, marginBottom: '4px' }}>
+              <label htmlFor="prof-sec-mobile" style={{ display: 'block', fontSize: '0.76rem', fontWeight: 700, color: 'var(--color-text-primary)', marginBottom: '4px' }}>
                 Alternate Mobile (Optional)
               </label>
               <input
@@ -369,14 +372,15 @@ export default function ProfilePage({ settings = {} }) {
                 style={{
                   width: '100%',
                   padding: '10px 12px',
-                  border: '1.5px solid #D4C9BC',
+                  border: '1.5px solid var(--color-border)',
                   borderRadius: '10px',
                   fontSize: '1rem',
-                  backgroundColor: '#FAF7F2'
+                  color: 'var(--color-text-primary)',
+                  backgroundColor: 'var(--color-bg-light)'
                 }}
               />
             </div>
-            <button type="submit" disabled={saving} className="btn-maroon" style={{ width: 'fit-content', padding: '10px 20px', fontSize: '0.84rem' }}>
+            <button type="submit" disabled={saving} className="btn-purple" style={{ width: 'fit-content', padding: '10px 20px', fontSize: '0.84rem' }}>
               <Save size={15} aria-hidden="true" /> {saving ? 'Saving...' : 'Save Details'}
             </button>
           </div>
@@ -386,18 +390,18 @@ export default function ProfilePage({ settings = {} }) {
       {activePanel === 'wishlist' && (
         <div
           style={{
-            backgroundColor: '#FFFFFF',
+            backgroundColor: 'var(--color-white)',
             borderRadius: '18px',
-            border: '1px solid #EDE6DC',
+            border: '1px solid var(--color-border)',
             padding: '18px 16px',
             marginBottom: '20px'
           }}
         >
-          <h2 style={{ fontSize: '1rem', fontWeight: 800, color: '#3A0610', marginBottom: '12px' }}>
+          <h2 style={{ fontSize: '1rem', fontWeight: 800, color: 'var(--color-primary)', marginBottom: '12px' }}>
             My Wishlist ({wishlist.length})
           </h2>
           {wishlist.length === 0 ? (
-            <p style={{ fontSize: '0.82rem', color: '#8E857C' }}>
+            <p style={{ fontSize: '0.82rem', color: 'var(--color-text-secondary)' }}>
               No saved items yet. Tap the heart icon on any jewellery piece to save it here.
             </p>
           ) : (
@@ -411,25 +415,33 @@ export default function ProfilePage({ settings = {} }) {
                     gap: '12px',
                     padding: '10px',
                     borderRadius: '12px',
-                    border: '1px solid #F3ECE1',
-                    backgroundColor: '#FAF7F2'
+                    border: '1px solid var(--color-border)',
+                    backgroundColor: 'var(--color-bg-light)'
                   }}
                 >
                   <Link to={`/product/${item.slug || item.id}`} style={{ flexShrink: 0 }}>
                     <img
                       src={item.primary_image}
                       alt={item.name}
-                      style={{ width: '54px', height: '54px', borderRadius: '8px', objectFit: 'cover' }}
+                      style={{
+                        width: '54px',
+                        height: '54px',
+                        borderRadius: '8px',
+                        objectFit: 'contain',
+                        backgroundColor: 'var(--color-white)',
+                        border: '1px solid var(--color-border)',
+                        padding: '2px'
+                      }}
                     />
                   </Link>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <Link
                       to={`/product/${item.slug || item.id}`}
-                      style={{ fontSize: '0.86rem', fontWeight: 700, color: '#1F1A17', display: 'block' }}
+                      style={{ fontSize: '0.86rem', fontWeight: 700, color: 'var(--color-text-primary)', display: 'block' }}
                     >
                       {item.name}
                     </Link>
-                    <span style={{ fontSize: '0.84rem', fontWeight: 800, color: '#520612' }}>
+                    <span style={{ fontSize: '0.84rem', fontWeight: 800, color: 'var(--color-primary)' }}>
                       ₹{Number(item.discounted_price || 0).toLocaleString('en-IN')}
                     </span>
                   </div>
@@ -438,8 +450,8 @@ export default function ProfilePage({ settings = {} }) {
                     onClick={() => addToCart(item, 1)}
                     aria-label={`Add ${item.name} to cart`}
                     style={{
-                      backgroundColor: '#520612',
-                      color: '#FFFFFF',
+                      backgroundColor: 'var(--color-primary)',
+                      color: 'var(--color-white)',
                       border: 'none',
                       borderRadius: '9999px',
                       padding: '7px 12px',
@@ -457,7 +469,7 @@ export default function ProfilePage({ settings = {} }) {
                     type="button"
                     onClick={() => removeFromWishlist(item.id)}
                     aria-label={`Remove ${item.name} from wishlist`}
-                    style={{ background: 'none', border: 'none', color: '#8E857C', cursor: 'pointer', padding: '4px' }}
+                    style={{ background: 'none', border: 'none', color: 'var(--color-text-secondary)', cursor: 'pointer', padding: '4px' }}
                   >
                     <Trash2 size={15} aria-hidden="true" />
                   </button>
@@ -470,25 +482,25 @@ export default function ProfilePage({ settings = {} }) {
 
       {activePanel === 'orders' && (
         <div style={{ marginBottom: '22px' }}>
-          <h2 style={{ fontSize: '1.05rem', color: '#3A0610', fontWeight: 800, marginBottom: '12px' }}>
+          <h2 style={{ fontSize: '1.05rem', color: 'var(--color-text-primary)', fontWeight: 800, marginBottom: '12px' }}>
             Order History ({orders.length})
           </h2>
 
           {loadingOrders ? (
-            <p style={{ fontSize: '0.84rem', color: '#8E857C' }}>Loading your orders...</p>
+            <p style={{ fontSize: '0.84rem', color: 'var(--color-text-secondary)' }}>Loading your orders...</p>
           ) : orders.length === 0 ? (
             <div
               style={{
-                backgroundColor: '#FFFFFF',
+                backgroundColor: 'var(--color-white)',
                 borderRadius: '16px',
-                border: '1px solid #EDE6DC',
+                border: '1px solid var(--color-border)',
                 padding: '32px 16px',
                 textAlign: 'center',
-                color: '#8E857C'
+                color: 'var(--color-text-secondary)'
               }}
             >
-              <Package size={36} color="#C5A059" style={{ margin: '0 auto 8px' }} aria-hidden="true" />
-              <p style={{ fontSize: '0.88rem', fontWeight: 700, color: '#1F1A17' }}>No orders placed yet</p>
+              <Package size={36} color="var(--color-primary)" style={{ margin: '0 auto 8px' }} aria-hidden="true" />
+              <p style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--color-text-primary)' }}>No orders placed yet</p>
               <p style={{ fontSize: '0.78rem', marginTop: '4px' }}>
                 Explore our 1 gram gold-plated collection and place your first order.
               </p>
@@ -503,12 +515,12 @@ export default function ProfilePage({ settings = {} }) {
         </div>
       )}
 
-      {/* Customer Care Section matching reference */}
+      {/* Customer Care Section */}
       <p
         style={{
           fontSize: '0.72rem',
           fontWeight: 700,
-          color: '#8E857C',
+          color: 'var(--color-text-secondary)',
           textTransform: 'uppercase',
           letterSpacing: '0.08em',
           marginBottom: '8px',
@@ -520,9 +532,9 @@ export default function ProfilePage({ settings = {} }) {
 
       <div
         style={{
-          backgroundColor: '#FFFFFF',
+          backgroundColor: 'var(--color-white)',
           borderRadius: '18px',
-          border: '1px solid #EDE6DC',
+          border: '1px solid var(--color-border)',
           overflow: 'hidden',
           marginBottom: '20px'
         }}
@@ -534,17 +546,17 @@ export default function ProfilePage({ settings = {} }) {
             alignItems: 'center',
             justifyContent: 'space-between',
             padding: '14px 16px',
-            borderBottom: '1px solid #F3ECE1',
-            color: '#1F1A17',
+            borderBottom: '1px solid var(--color-border)',
+            color: 'var(--color-text-primary)',
             fontSize: '0.88rem',
             fontWeight: 700
           }}
         >
           <span style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <Headphones size={18} color="#520612" aria-hidden="true" />
+            <Headphones size={18} color="var(--color-primary)" aria-hidden="true" />
             <span>Contact & Support</span>
           </span>
-          <ChevronRight size={16} color="#8E857C" aria-hidden="true" />
+          <ChevronRight size={16} color="var(--color-text-secondary)" aria-hidden="true" />
         </Link>
 
         <Link
@@ -554,40 +566,38 @@ export default function ProfilePage({ settings = {} }) {
             alignItems: 'center',
             justifyContent: 'space-between',
             padding: '14px 16px',
-            color: '#1F1A17',
+            color: 'var(--color-text-primary)',
             fontSize: '0.88rem',
             fontWeight: 700
           }}
         >
           <span style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <Info size={18} color="#520612" aria-hidden="true" />
+            <Info size={18} color="var(--color-primary)" aria-hidden="true" />
             <span>About Golden Zone</span>
           </span>
-          <ChevronRight size={16} color="#8E857C" aria-hidden="true" />
+          <ChevronRight size={16} color="var(--color-text-secondary)" aria-hidden="true" />
         </Link>
       </div>
 
       {/* Bottom WhatsApp Support CTA */}
-      <p style={{ fontSize: '0.76rem', color: '#6B635B', textAlign: 'center', marginBottom: '10px' }}>
+      <p style={{ fontSize: '0.76rem', color: 'var(--color-text-secondary)', textAlign: 'center', marginBottom: '10px' }}>
         Need Assistance? Chat with us:
       </p>
       <a
         href={whatsappChatUrl}
         target="_blank"
         rel="noopener noreferrer"
+        className="btn-purple"
         style={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           gap: '8px',
-          backgroundColor: '#16A34A',
-          color: '#FFFFFF',
           minHeight: '48px',
-          borderRadius: '9999px',
           fontSize: '0.88rem',
           fontWeight: 700,
           textDecoration: 'none',
-          boxShadow: '0 4px 14px rgba(22, 163, 74, 0.22)'
+          boxShadow: '0 4px 14px rgba(81, 1, 147, 0.18)'
         }}
       >
         <WhatsAppIcon size={18} /> WhatsApp Support

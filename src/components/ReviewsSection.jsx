@@ -45,19 +45,21 @@ export default function ReviewsSection({ reviews = [], productId, onReviewSubmit
   };
 
   return (
-    <div style={{ marginTop: '24px', paddingTop: '20px', borderTop: '1px solid #E8E2D9' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
+    <div style={{ marginTop: '24px', paddingTop: '20px', borderTop: '1px solid var(--color-border)' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', gap: '10px', flexWrap: 'wrap' }}>
         <div>
-          <h3 style={{ fontFamily: '"Plus Jakarta Sans", system-ui, -apple-system, sans-serif', fontSize: '1.25rem', color: '#520612', fontWeight: 700 }}>
+          <h3 style={{ fontFamily: '"Plus Jakarta Sans", system-ui, -apple-system, sans-serif', fontSize: '1.15rem', color: 'var(--color-primary)', fontWeight: 700 }}>
             Customer Reviews
           </h3>
-          <p style={{ fontSize: '0.78rem', color: '#6B635B' }}>
+          <p style={{ fontSize: '0.78rem', color: 'var(--color-text-secondary)' }}>
             Genuine feedback from verified jewellery patrons
           </p>
         </div>
         <button
+          type="button"
           onClick={() => {
             if (!isAuthenticated) {
+              setIsError(true);
               setMessage('Please log in to write a verified review.');
               openAuthModal();
               return;
@@ -65,9 +67,9 @@ export default function ReviewsSection({ reviews = [], productId, onReviewSubmit
             setShowAddForm(!showAddForm);
           }}
           style={{
-            backgroundColor: 'transparent',
-            border: '1px solid #520612',
-            color: '#520612',
+            backgroundColor: 'var(--color-white)',
+            border: '1px solid var(--color-primary)',
+            color: 'var(--color-primary)',
             borderRadius: '9999px',
             padding: '6px 14px',
             fontSize: '0.76rem',
@@ -78,43 +80,48 @@ export default function ReviewsSection({ reviews = [], productId, onReviewSubmit
             gap: '4px'
           }}
         >
-          <MessageSquarePlus size={14} /> Write Review
+          <MessageSquarePlus size={14} aria-hidden="true" /> Write Review
         </button>
       </div>
 
       {message && (
-        <div style={{
-          backgroundColor: isError ? '#FEF2F2' : '#F0FDF4',
-          border: isError ? '1px solid #FCA5A5' : '1px solid #BBF7D0',
-          color: isError ? '#991B1B' : '#166534',
-          fontSize: '0.80rem',
-          padding: '8px 12px',
-          borderRadius: '8px',
-          marginBottom: '14px'
-        }}>
+        <div
+          style={{
+            backgroundColor: isError ? 'var(--color-surface-purple)' : 'var(--color-surface-purple)',
+            border: '1px solid var(--color-primary)',
+            color: 'var(--color-text-primary)',
+            fontSize: '0.80rem',
+            padding: '8px 12px',
+            borderRadius: '10px',
+            marginBottom: '14px'
+          }}
+        >
           {message}
         </div>
       )}
 
       {/* Add Review Form */}
       {showAddForm && (
-        <form onSubmit={handleSubmit} style={{
-          backgroundColor: '#FFFFFF',
-          border: '1px solid #E8E2D9',
-          borderRadius: '12px',
-          padding: '16px',
-          marginBottom: '20px'
-        }}>
-          <h4 style={{ fontSize: '0.90rem', fontWeight: 700, color: '#520612', marginBottom: '12px' }}>
+        <form
+          onSubmit={handleSubmit}
+          style={{
+            backgroundColor: 'var(--color-white)',
+            border: '1px solid var(--color-border)',
+            borderRadius: '12px',
+            padding: '16px',
+            marginBottom: '20px'
+          }}
+        >
+          <h4 style={{ fontSize: '0.90rem', fontWeight: 700, color: 'var(--color-primary)', marginBottom: '12px' }}>
             Share your experience
           </h4>
 
-          <p style={{ fontSize: '0.76rem', color: '#6B635B', marginBottom: '10px' }}>
+          <p style={{ fontSize: '0.76rem', color: 'var(--color-text-secondary)', marginBottom: '10px' }}>
             Posting as <strong>{user?.full_name && user.full_name !== 'Not Named' ? user.full_name : 'Verified customer'}</strong>.
           </p>
 
           <div style={{ marginBottom: '10px' }}>
-            <label style={{ display: 'block', fontSize: '0.76rem', fontWeight: 600, marginBottom: '4px' }}>
+            <label style={{ display: 'block', fontSize: '0.76rem', fontWeight: 600, color: 'var(--color-text-primary)', marginBottom: '4px' }}>
               Rating
             </label>
             <div style={{ display: 'flex', gap: '6px' }}>
@@ -122,22 +129,23 @@ export default function ReviewsSection({ reviews = [], productId, onReviewSubmit
                 <button
                   type="button"
                   key={star}
+                  aria-label={`Rate ${star} stars`}
                   onClick={() => setRating(star)}
                   style={{
                     background: 'none',
                     border: 'none',
                     cursor: 'pointer',
-                    color: star <= rating ? '#EAB308' : '#D4C9BC'
+                    color: star <= rating ? 'var(--color-primary)' : 'var(--color-border)'
                   }}
                 >
-                  <Star size={20} fill={star <= rating ? '#EAB308' : 'none'} />
+                  <Star size={20} fill={star <= rating ? 'var(--color-primary)' : 'none'} aria-hidden="true" />
                 </button>
               ))}
             </div>
           </div>
 
           <div style={{ marginBottom: '14px' }}>
-            <label style={{ display: 'block', fontSize: '0.76rem', fontWeight: 600, marginBottom: '4px' }}>
+            <label style={{ display: 'block', fontSize: '0.76rem', fontWeight: 600, color: 'var(--color-text-primary)', marginBottom: '4px' }}>
               Review Description
             </label>
             <textarea
@@ -149,9 +157,10 @@ export default function ReviewsSection({ reviews = [], productId, onReviewSubmit
               style={{
                 width: '100%',
                 padding: '8px 10px',
-                border: '1px solid #D4C9BC',
-                borderRadius: '6px',
+                border: '1px solid var(--color-border)',
+                borderRadius: '8px',
                 fontSize: '0.86rem',
+                color: 'var(--color-text-primary)',
                 resize: 'none'
               }}
             />
@@ -160,7 +169,7 @@ export default function ReviewsSection({ reviews = [], productId, onReviewSubmit
           <button
             type="submit"
             disabled={loading}
-            className="btn-maroon"
+            className="btn-purple"
             style={{ padding: '8px 20px', fontSize: '0.82rem' }}
           >
             {loading ? 'Submitting...' : 'Submit Review'}
@@ -170,7 +179,7 @@ export default function ReviewsSection({ reviews = [], productId, onReviewSubmit
 
       {/* Review List */}
       {reviews.length === 0 ? (
-        <p style={{ fontSize: '0.82rem', color: '#8E857C', fontStyle: 'italic', padding: '10px 0' }}>
+        <p style={{ fontSize: '0.82rem', color: 'var(--color-text-secondary)', fontStyle: 'italic', padding: '10px 0' }}>
           No reviews yet for this piece. Be the first to review!
         </p>
       ) : (
@@ -189,8 +198,8 @@ export default function ReviewsSection({ reviews = [], productId, onReviewSubmit
               style={{
                 minWidth: '240px',
                 maxWidth: '280px',
-                backgroundColor: '#FFFFFF',
-                border: '1px solid #E8E2D9',
+                backgroundColor: 'var(--color-white)',
+                border: '1px solid var(--color-border)',
                 borderRadius: '12px',
                 padding: '14px',
                 flexShrink: 0,
@@ -204,36 +213,36 @@ export default function ReviewsSection({ reviews = [], productId, onReviewSubmit
                   width: '32px',
                   height: '32px',
                   borderRadius: '50%',
-                  backgroundColor: '#520612',
-                  color: '#FFFFFF',
+                  backgroundColor: 'var(--color-primary)',
+                  color: 'var(--color-white)',
                   fontWeight: 700,
                   fontSize: '0.82rem',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center'
                 }}>
-                  {rev.customer_name?.charAt(0) || 'K'}
+                  {rev.customer_name?.charAt(0) || 'G'}
                 </div>
                 <div>
-                  <h4 style={{ fontSize: '0.84rem', fontWeight: 600, color: '#1F1A17', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                  <h4 style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--color-text-primary)', display: 'flex', alignItems: 'center', gap: '4px' }}>
                     {rev.customer_name}
-                    <CheckCircle2 size={13} color="#22C55E" />
+                    <CheckCircle2 size={13} color="var(--color-primary)" aria-hidden="true" />
                   </h4>
-                  <span style={{ fontSize: '0.68rem', color: '#8E857C' }}>
+                  <span style={{ fontSize: '0.68rem', color: 'var(--color-text-secondary)' }}>
                     Verified Buyer
                   </span>
                 </div>
               </div>
 
               {/* Stars */}
-              <div style={{ display: 'flex', gap: '2px', color: '#EAB308', marginBottom: '8px' }}>
+              <div style={{ display: 'flex', gap: '2px', color: 'var(--color-primary)', marginBottom: '8px' }}>
                 {[...Array(rev.rating || 5)].map((_, i) => (
-                  <Star key={i} size={14} fill="#EAB308" />
+                  <Star key={i} size={14} fill="var(--color-primary)" aria-hidden="true" />
                 ))}
               </div>
 
               {/* Review Text */}
-              <p style={{ fontSize: '0.80rem', color: '#1F1A17', lineHeight: 1.4, flex: 1 }}>
+              <p style={{ fontSize: '0.80rem', color: 'var(--color-text-primary)', lineHeight: 1.4, flex: 1 }}>
                 "{rev.review_text}"
               </p>
 
@@ -248,7 +257,7 @@ export default function ReviewsSection({ reviews = [], productId, onReviewSubmit
                     objectFit: 'cover',
                     borderRadius: '6px',
                     marginTop: '10px',
-                    border: '1px solid #E8E2D9'
+                    border: '1px solid var(--color-border)'
                   }}
                   loading="lazy"
                 />

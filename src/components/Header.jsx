@@ -54,7 +54,6 @@ export default function Header({ categories = [], settings = {} }) {
     }
   }, [isMobileMenuOpen]);
 
-  // Close drawer on route navigation
   useEffect(() => {
     setIsMobileMenuOpen(false);
   }, [location.pathname, location.search]);
@@ -92,23 +91,23 @@ export default function Header({ categories = [], settings = {} }) {
           right: 0,
           width: '100%',
           zIndex: 40,
-          backgroundColor: '#FAF7F2',
-          borderBottom: '1px solid #EDE6DC',
-          boxShadow: '0 2px 10px rgba(82, 6, 18, 0.04)'
+          backgroundColor: 'var(--color-white)',
+          borderBottom: '1px solid var(--color-border)',
+          boxShadow: '0 2px 10px rgba(81, 1, 147, 0.04)'
         }}
       >
         <div
           style={{
             maxWidth: '1200px',
             margin: '0 auto',
-            padding: '10px 14px',
+            padding: '8px 14px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
             gap: '12px'
           }}
         >
-          {/* Left: Hamburger Menu + Desktop Nav */}
+          {/* Left: Menu Button + Desktop Nav */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flex: '1 1 0' }}>
             <button
               type="button"
@@ -120,26 +119,26 @@ export default function Header({ categories = [], settings = {} }) {
                 background: 'none',
                 border: 'none',
                 cursor: 'pointer',
-                color: '#520612',
+                color: 'var(--color-primary)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                minWidth: '40px',
-                minHeight: '40px',
+                minWidth: '38px',
+                minHeight: '38px',
                 borderRadius: '10px',
                 padding: '6px'
               }}
             >
-              <Menu size={24} strokeWidth={2.2} aria-hidden="true" />
+              <Menu size={22} strokeWidth={2.2} aria-hidden="true" />
             </button>
 
             <nav aria-label="Primary" className="gz-desktop-nav">
               <Link
                 to="/"
                 style={{
-                  fontSize: '0.88rem',
+                  fontSize: '0.86rem',
                   fontWeight: location.pathname === '/' ? 700 : 600,
-                  color: location.pathname === '/' ? '#520612' : '#1F1A17'
+                  color: location.pathname === '/' ? 'var(--color-primary)' : 'var(--color-text-primary)'
                 }}
               >
                 Home
@@ -147,9 +146,9 @@ export default function Header({ categories = [], settings = {} }) {
               <Link
                 to="/categories"
                 style={{
-                  fontSize: '0.88rem',
+                  fontSize: '0.86rem',
                   fontWeight: location.pathname === '/categories' ? 700 : 600,
-                  color: location.pathname === '/categories' ? '#520612' : '#1F1A17'
+                  color: location.pathname === '/categories' ? 'var(--color-primary)' : 'var(--color-text-primary)'
                 }}
               >
                 Categories
@@ -157,9 +156,9 @@ export default function Header({ categories = [], settings = {} }) {
               <Link
                 to="/shop"
                 style={{
-                  fontSize: '0.88rem',
+                  fontSize: '0.86rem',
                   fontWeight: location.pathname === '/shop' ? 700 : 600,
-                  color: location.pathname === '/shop' ? '#520612' : '#1F1A17'
+                  color: location.pathname === '/shop' ? 'var(--color-primary)' : 'var(--color-text-primary)'
                 }}
               >
                 Jewellery
@@ -167,9 +166,9 @@ export default function Header({ categories = [], settings = {} }) {
               <Link
                 to="/orders"
                 style={{
-                  fontSize: '0.88rem',
+                  fontSize: '0.86rem',
                   fontWeight: location.pathname.startsWith('/orders') ? 700 : 600,
-                  color: location.pathname.startsWith('/orders') ? '#520612' : '#1F1A17'
+                  color: location.pathname.startsWith('/orders') ? 'var(--color-primary)' : 'var(--color-text-primary)'
                 }}
               >
                 Track Order
@@ -177,9 +176,9 @@ export default function Header({ categories = [], settings = {} }) {
               <Link
                 to="/contact"
                 style={{
-                  fontSize: '0.88rem',
+                  fontSize: '0.86rem',
                   fontWeight: location.pathname === '/contact' ? 700 : 600,
-                  color: location.pathname === '/contact' ? '#520612' : '#1F1A17'
+                  color: location.pathname === '/contact' ? 'var(--color-primary)' : 'var(--color-text-primary)'
                 }}
               >
                 Contact
@@ -187,7 +186,7 @@ export default function Header({ categories = [], settings = {} }) {
             </nav>
           </div>
 
-          {/* Center: Golden Zone Purple/Gold Badge Logo */}
+          {/* Center: Golden Zone Logo */}
           <Link
             to="/"
             aria-label="Golden Zone Home"
@@ -201,27 +200,27 @@ export default function Header({ categories = [], settings = {} }) {
           >
             <div
               style={{
-                width: '42px',
-                height: '42px',
-                borderRadius: '11px',
+                width: '40px',
+                height: '40px',
+                borderRadius: '10px',
                 overflow: 'hidden',
-                background: 'linear-gradient(135deg, #5B145B 0%, #3E0942 100%)',
-                boxShadow: '0 3px 10px rgba(74, 21, 75, 0.25)',
+                backgroundColor: 'var(--color-primary)',
+                border: '1px solid var(--color-border)',
+                boxShadow: '0 2px 8px rgba(81, 1, 147, 0.14)',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
-                border: '1px solid rgba(197, 160, 89, 0.35)'
+                justifyContent: 'center'
               }}
             >
               <img
                 src={settings.logo_url || 'https://res.cloudinary.com/dgxaol7mz/image/upload/v1789872272/ChatGPT_Image_Sep_19_2026_11_08_00_AM_nrqbem.png'}
                 alt="Golden Zone"
-                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
               />
             </div>
           </Link>
 
-          {/* Right: Circular Action Buttons (Search, Account, Cart) */}
+          {/* Right: Search, Account & Cart Icons */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '8px', flex: '1 1 0' }}>
             <button
               type="button"
@@ -229,13 +228,8 @@ export default function Header({ categories = [], settings = {} }) {
               aria-label="Search jewellery"
               aria-expanded={isSearchOpen}
               className="gz-icon-circle-btn"
-              style={{
-                width: '38px',
-                height: '38px',
-                boxShadow: '0 2px 6px rgba(82, 6, 18, 0.08)'
-              }}
             >
-              <Search size={18} strokeWidth={2.1} aria-hidden="true" />
+              <Search size={17} strokeWidth={2.1} aria-hidden="true" />
             </button>
 
             <button
@@ -244,26 +238,21 @@ export default function Header({ categories = [], settings = {} }) {
               aria-label={isAuthenticated ? 'My account' : 'Login or register'}
               title={isAuthenticated ? `Logged in: ${user?.full_name || user?.mobile_number}` : 'Login / Register'}
               className="gz-icon-circle-btn"
-              style={{
-                width: '38px',
-                height: '38px',
-                position: 'relative',
-                boxShadow: '0 2px 6px rgba(82, 6, 18, 0.08)'
-              }}
+              style={{ position: 'relative' }}
             >
-              <User size={18} strokeWidth={2.1} aria-hidden="true" />
+              <User size={17} strokeWidth={2.1} aria-hidden="true" />
               {isAuthenticated && (
                 <span
                   aria-hidden="true"
                   style={{
                     position: 'absolute',
-                    top: '1px',
-                    right: '1px',
-                    width: '9px',
-                    height: '9px',
-                    backgroundColor: '#22C55E',
+                    top: '2px',
+                    right: '2px',
+                    width: '8px',
+                    height: '8px',
+                    backgroundColor: 'var(--color-primary)',
                     borderRadius: '50%',
-                    border: '1.5px solid #FFFFFF'
+                    border: '1.5px solid var(--color-white)'
                   }}
                 />
               )}
@@ -274,23 +263,18 @@ export default function Header({ categories = [], settings = {} }) {
               onClick={openCart}
               aria-label={`Shopping bag with ${totalItems} items`}
               className="gz-icon-circle-btn"
-              style={{
-                width: '38px',
-                height: '38px',
-                position: 'relative',
-                boxShadow: '0 2px 6px rgba(82, 6, 18, 0.08)'
-              }}
+              style={{ position: 'relative' }}
             >
-              <ShoppingBag size={18} strokeWidth={2.1} aria-hidden="true" />
+              <ShoppingBag size={17} strokeWidth={2.1} aria-hidden="true" />
               {totalItems > 0 && (
                 <span
                   style={{
                     position: 'absolute',
                     top: '-4px',
                     right: '-4px',
-                    backgroundColor: '#520612',
-                    color: '#FFFFFF',
-                    fontSize: '0.66rem',
+                    backgroundColor: 'var(--color-primary)',
+                    color: 'var(--color-white)',
+                    fontSize: '0.65rem',
                     fontWeight: 800,
                     minWidth: '18px',
                     height: '18px',
@@ -299,7 +283,7 @@ export default function Header({ categories = [], settings = {} }) {
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    border: '2px solid #FAF7F2'
+                    border: '2px solid var(--color-white)'
                   }}
                 >
                   {totalItems}
@@ -314,10 +298,10 @@ export default function Header({ categories = [], settings = {} }) {
           <div
             className="animate-dropdown"
             style={{
-              backgroundColor: '#FFFFFF',
-              borderTop: '1px solid #EDE6DC',
+              backgroundColor: 'var(--color-white)',
+              borderTop: '1px solid var(--color-border)',
               padding: '10px 14px',
-              boxShadow: '0 6px 16px rgba(82, 6, 18, 0.06)'
+              boxShadow: '0 6px 16px rgba(81, 1, 147, 0.06)'
             }}
           >
             <search>
@@ -328,13 +312,13 @@ export default function Header({ categories = [], settings = {} }) {
                   margin: '0 auto',
                   display: 'flex',
                   alignItems: 'center',
-                  backgroundColor: '#FAF7F2',
+                  backgroundColor: 'var(--color-bg-light)',
                   borderRadius: '9999px',
-                  border: '1.5px solid #D4C9BC',
+                  border: '1.5px solid var(--color-border)',
                   padding: '3px 6px 3px 14px'
                 }}
               >
-                <Search size={17} color="#8E857C" aria-hidden="true" />
+                <Search size={17} color="var(--color-text-secondary)" style={{ marginRight: '8px', flexShrink: 0 }} aria-hidden="true" />
                 <label htmlFor="header-search-input" className="visually-hidden">
                   Search jewellery
                 </label>
@@ -352,15 +336,15 @@ export default function Header({ categories = [], settings = {} }) {
                     padding: '8px 10px',
                     fontSize: '1rem',
                     outline: 'none',
-                    color: '#1F1A17',
+                    color: 'var(--color-text-primary)',
                     minWidth: 0
                   }}
                 />
                 <button
                   type="submit"
                   style={{
-                    backgroundColor: '#520612',
-                    color: '#FFFFFF',
+                    backgroundColor: 'var(--color-primary)',
+                    color: 'var(--color-white)',
                     border: 'none',
                     borderRadius: '9999px',
                     padding: '8px 16px',
@@ -397,22 +381,22 @@ export default function Header({ categories = [], settings = {} }) {
           {/* Drawer Header */}
           <div
             style={{
-              padding: '16px 18px',
-              borderBottom: '1px solid #EDE6DC',
+              padding: '14px 18px',
+              borderBottom: '1px solid var(--color-border)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              backgroundColor: '#FFFFFF'
+              backgroundColor: 'var(--color-white)'
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
               <div
                 style={{
-                  width: '34px',
-                  height: '34px',
-                  borderRadius: '9px',
+                  width: '32px',
+                  height: '32px',
+                  borderRadius: '8px',
                   overflow: 'hidden',
-                  background: 'linear-gradient(135deg, #5B145B 0%, #3E0942 100%)',
+                  backgroundColor: 'var(--color-primary)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center'
@@ -424,7 +408,7 @@ export default function Header({ categories = [], settings = {} }) {
                   style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                 />
               </div>
-              <span style={{ fontWeight: 800, color: '#520612', fontSize: '1.05rem', letterSpacing: '-0.01em' }}>
+              <span style={{ fontWeight: 800, color: 'var(--color-primary)', fontSize: '1rem' }}>
                 Golden Zone
               </span>
             </div>
@@ -438,7 +422,7 @@ export default function Header({ categories = [], settings = {} }) {
                 background: 'none',
                 border: 'none',
                 cursor: 'pointer',
-                color: '#520612',
+                color: 'var(--color-primary)',
                 width: '36px',
                 height: '36px',
                 borderRadius: '50%',
@@ -452,13 +436,13 @@ export default function Header({ categories = [], settings = {} }) {
           </div>
 
           {/* Drawer Navigation Links */}
-          <div style={{ flex: 1, overflowY: 'auto', padding: '16px 12px' }}>
+          <div style={{ flex: 1, overflowY: 'auto', padding: '16px 12px', backgroundColor: 'var(--color-white)' }}>
             <p
               style={{
                 padding: '0 8px 8px',
                 fontSize: '0.70rem',
                 fontWeight: 700,
-                color: '#8E857C',
+                color: 'var(--color-text-secondary)',
                 textTransform: 'uppercase',
                 letterSpacing: '0.08em'
               }}
@@ -476,18 +460,18 @@ export default function Header({ categories = [], settings = {} }) {
                   justifyContent: 'space-between',
                   padding: '11px 12px',
                   borderRadius: '12px',
-                  backgroundColor: isShopAllActive ? '#F3E8F5' : 'transparent',
-                  color: '#4A154B',
+                  backgroundColor: isShopAllActive ? 'var(--color-surface-purple)' : 'transparent',
+                  color: 'var(--color-primary)',
                   fontWeight: 700,
                   fontSize: '0.90rem',
                   marginBottom: '6px'
                 }}
               >
                 <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <Layers size={18} color="#4A154B" aria-hidden="true" />
+                  <Layers size={18} color="var(--color-primary)" aria-hidden="true" />
                   <span>Shop All Jewellery</span>
                 </span>
-                <ChevronRight size={16} color="#4A154B" aria-hidden="true" />
+                <ChevronRight size={16} color="var(--color-primary)" aria-hidden="true" />
               </Link>
 
               {categories.map((cat) => {
@@ -504,31 +488,31 @@ export default function Header({ categories = [], settings = {} }) {
                       justifyContent: 'space-between',
                       padding: '10px 12px',
                       borderRadius: '10px',
-                      backgroundColor: isCatActive ? '#F3E8F5' : 'transparent',
-                      color: isCatActive ? '#4A154B' : '#1F1A17',
+                      backgroundColor: isCatActive ? 'var(--color-surface-purple)' : 'transparent',
+                      color: isCatActive ? 'var(--color-primary)' : 'var(--color-text-primary)',
                       fontWeight: isCatActive ? 700 : 500,
                       fontSize: '0.88rem',
                       marginBottom: '2px'
                     }}
                   >
                     <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <Icon size={17} color={isCatActive ? '#4A154B' : '#6B635B'} aria-hidden="true" />
+                      <Icon size={17} color={isCatActive ? 'var(--color-primary)' : 'var(--color-text-secondary)'} aria-hidden="true" />
                       <span>{cat.name}</span>
                     </span>
-                    <ChevronRight size={15} color="#8E857C" aria-hidden="true" />
+                    <ChevronRight size={15} color="var(--color-text-secondary)" aria-hidden="true" />
                   </Link>
                 );
               })}
             </nav>
 
-            <div style={{ borderTop: '1px solid #EDE6DC', margin: '14px 4px' }} />
+            <div style={{ borderTop: '1px solid var(--color-border)', margin: '14px 4px' }} />
 
             <p
               style={{
                 padding: '0 8px 8px',
                 fontSize: '0.70rem',
                 fontWeight: 700,
-                color: '#8E857C',
+                color: 'var(--color-text-secondary)',
                 textTransform: 'uppercase',
                 letterSpacing: '0.08em'
               }}
@@ -546,16 +530,16 @@ export default function Header({ categories = [], settings = {} }) {
                   justifyContent: 'space-between',
                   padding: '10px 12px',
                   borderRadius: '10px',
-                  color: '#1F1A17',
+                  color: 'var(--color-text-primary)',
                   fontSize: '0.88rem',
                   fontWeight: 500
                 }}
               >
                 <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <Headphones size={17} color="#520612" aria-hidden="true" />
+                  <Headphones size={17} color="var(--color-primary)" aria-hidden="true" />
                   <span>Contact & Support</span>
                 </span>
-                <ChevronRight size={15} color="#8E857C" aria-hidden="true" />
+                <ChevronRight size={15} color="var(--color-text-secondary)" aria-hidden="true" />
               </Link>
 
               <Link
@@ -567,16 +551,16 @@ export default function Header({ categories = [], settings = {} }) {
                   justifyContent: 'space-between',
                   padding: '10px 12px',
                   borderRadius: '10px',
-                  color: '#1F1A17',
+                  color: 'var(--color-text-primary)',
                   fontSize: '0.88rem',
                   fontWeight: 500
                 }}
               >
                 <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <Info size={17} color="#520612" aria-hidden="true" />
+                  <Info size={17} color="var(--color-primary)" aria-hidden="true" />
                   <span>About Golden Zone</span>
                 </span>
-                <ChevronRight size={15} color="#8E857C" aria-hidden="true" />
+                <ChevronRight size={15} color="var(--color-text-secondary)" aria-hidden="true" />
               </Link>
 
               <Link
@@ -588,16 +572,16 @@ export default function Header({ categories = [], settings = {} }) {
                   justifyContent: 'space-between',
                   padding: '10px 12px',
                   borderRadius: '10px',
-                  color: '#1F1A17',
+                  color: 'var(--color-text-primary)',
                   fontSize: '0.88rem',
                   fontWeight: 500
                 }}
               >
                 <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <Package size={17} color="#520612" aria-hidden="true" />
+                  <Package size={17} color="var(--color-primary)" aria-hidden="true" />
                   <span>Track Your Order</span>
                 </span>
-                <ChevronRight size={15} color="#8E857C" aria-hidden="true" />
+                <ChevronRight size={15} color="var(--color-text-secondary)" aria-hidden="true" />
               </Link>
 
               <button
@@ -619,7 +603,7 @@ export default function Header({ categories = [], settings = {} }) {
                   justifyContent: 'space-between',
                   padding: '10px 12px',
                   borderRadius: '10px',
-                  color: '#1F1A17',
+                  color: 'var(--color-text-primary)',
                   fontSize: '0.88rem',
                   fontWeight: 500,
                   cursor: 'pointer',
@@ -627,45 +611,35 @@ export default function Header({ categories = [], settings = {} }) {
                 }}
               >
                 <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <UserCircle2 size={17} color="#520612" aria-hidden="true" />
+                  <UserCircle2 size={17} color="var(--color-primary)" aria-hidden="true" />
                   <span>{isAuthenticated ? 'My Orders & Account' : 'Login / Register'}</span>
                 </span>
-                <ChevronRight size={15} color="#8E857C" aria-hidden="true" />
+                <ChevronRight size={15} color="var(--color-text-secondary)" aria-hidden="true" />
               </button>
             </nav>
           </div>
 
-          {/* Drawer Footer */}
+          {/* Drawer Footer Action */}
           <div
             style={{
               padding: '14px 16px 18px',
-              backgroundColor: '#FFFFFF',
-              borderTop: '1px solid #EDE6DC'
+              backgroundColor: 'var(--color-bg-light)',
+              borderTop: '1px solid var(--color-border)'
             }}
           >
-            <p style={{ fontSize: '0.74rem', color: '#6B635B', textAlign: 'center', marginBottom: '10px' }}>
-              Need Assistance? Chat with us:
-            </p>
             <a
               href={whatsappChatUrl}
               target="_blank"
               rel="noopener noreferrer"
+              className="btn-purple"
               style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '8px',
-                backgroundColor: '#16A34A',
-                color: '#FFFFFF',
+                width: '100%',
                 padding: '11px 16px',
-                borderRadius: '9999px',
                 fontSize: '0.84rem',
-                fontWeight: 700,
-                textDecoration: 'none',
-                boxShadow: '0 4px 12px rgba(22, 163, 74, 0.22)'
+                textDecoration: 'none'
               }}
             >
-              <WhatsAppIcon size={17} /> WhatsApp Support
+              <WhatsAppIcon size={16} /> WhatsApp Support
             </a>
           </div>
         </div>

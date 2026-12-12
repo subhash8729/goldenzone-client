@@ -17,7 +17,7 @@ export default function AnnouncementBar({ text }) {
     <div className="marquee-group" key={keyPrefix}>
       {marqueeItems.map((item, idx) => (
         <span className="marquee-item" key={`${keyPrefix}-${idx}`}>
-          <Sparkles size={12} color="#C5A059" style={{ flexShrink: 0 }} />
+          <Sparkles size={12} color="var(--color-primary)" style={{ flexShrink: 0 }} />
           <span>{item}</span>
           <span className="marquee-bullet">•</span>
         </span>

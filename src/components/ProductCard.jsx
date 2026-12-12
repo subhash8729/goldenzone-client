@@ -15,6 +15,8 @@ export default function ProductCard({ product, showBestsellerBadge = true }) {
   const discountPercent = product.discount_percentage || 0;
   const isOutOfStock = Boolean(product.is_out_of_stock);
   const wishlisted = isWishlisted(product.id);
+  const reviewCount = Number(product.review_count || 0);
+  const hasRating = reviewCount > 0 && product.average_rating != null;
 
   const handleAddToCart = (e) => {
     e.preventDefault();
@@ -37,14 +39,14 @@ export default function ProductCard({ product, showBestsellerBadge = true }) {
     <article
       className="product-card-wrap"
       style={{
-        backgroundColor: '#FFFFFF',
+        backgroundColor: 'var(--color-white)',
         borderRadius: '16px',
-        border: '1px solid #EDE6DC',
+        border: '1px solid var(--color-border)',
         overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',
         position: 'relative',
-        boxShadow: '0 2px 10px rgba(82, 6, 18, 0.03)'
+        boxShadow: '0 2px 8px rgba(81, 1, 147, 0.04)'
       }}
     >
       {/* Clickable Product Image + Info */}
@@ -63,7 +65,9 @@ export default function ProductCard({ product, showBestsellerBadge = true }) {
             position: 'relative',
             width: '100%',
             aspectRatio: '1 / 1',
-            backgroundColor: '#F7F1E8',
+            backgroundColor: 'var(--color-white)',
+            borderBottom: '1px solid var(--color-border)',
+            padding: '6px',
             overflow: 'hidden'
           }}
         >
@@ -73,8 +77,9 @@ export default function ProductCard({ product, showBestsellerBadge = true }) {
             style={{
               width: '100%',
               height: '100%',
-              objectFit: 'cover',
-              display: 'block'
+              objectFit: 'contain',
+              display: 'block',
+              borderRadius: '10px'
             }}
             loading="lazy"
           />
@@ -98,8 +103,8 @@ export default function ProductCard({ product, showBestsellerBadge = true }) {
                 {discountPercent > 0 && (
                   <span
                     style={{
-                      backgroundColor: '#520612',
-                      color: '#FFFFFF',
+                      backgroundColor: 'var(--color-primary)',
+                      color: 'var(--color-white)',
                       fontSize: '0.66rem',
                       fontWeight: 700,
                       padding: '2px 7px',
@@ -112,10 +117,11 @@ export default function ProductCard({ product, showBestsellerBadge = true }) {
                 {showBestsellerBadge && product.is_bestseller && (
                   <span
                     style={{
-                      backgroundColor: '#C5A059',
-                      color: '#1F1A17',
+                      backgroundColor: 'var(--color-surface-purple)',
+                      color: 'var(--color-primary)',
+                      border: '1px solid var(--color-border)',
                       fontSize: '0.62rem',
-                      fontWeight: 800,
+                      fontWeight: 700,
                       padding: '2px 6px',
                       borderRadius: '6px'
                     }}
@@ -137,32 +143,32 @@ export default function ProductCard({ product, showBestsellerBadge = true }) {
               position: 'absolute',
               top: '8px',
               right: '8px',
-              width: '32px',
-              height: '32px',
+              width: '30px',
+              height: '30px',
               borderRadius: '50%',
-              backgroundColor: 'rgba(255, 255, 255, 0.92)',
-              border: '1px solid rgba(232, 226, 217, 0.9)',
-              color: wishlisted ? '#E11D48' : '#520612',
+              backgroundColor: 'rgba(255, 255, 255, 0.94)',
+              border: '1px solid var(--color-border)',
+              color: 'var(--color-primary)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               cursor: 'pointer',
-              boxShadow: '0 2px 6px rgba(0, 0, 0, 0.08)',
+              boxShadow: '0 2px 6px rgba(81, 1, 147, 0.08)',
               zIndex: 3
             }}
           >
-            <Heart size={15} fill={wishlisted ? '#E11D48' : 'none'} aria-hidden="true" />
+            <Heart size={14} fill={wishlisted ? 'var(--color-primary)' : 'none'} aria-hidden="true" />
           </button>
         </div>
 
         {/* Details */}
-        <div style={{ padding: '10px 10px 8px', display: 'flex', flexDirection: 'column', flex: 1 }}>
+        <div style={{ padding: '10px 10px 10px', display: 'flex', flexDirection: 'column', flex: 1 }}>
           <h3
             className="line-clamp-2"
             style={{
               fontSize: '0.84rem',
               fontWeight: 700,
-              color: '#1F1A17',
+              color: 'var(--color-text-primary)',
               lineHeight: 1.3,
               marginBottom: '4px',
               minHeight: '2.2em'
@@ -171,14 +177,19 @@ export default function ProductCard({ product, showBestsellerBadge = true }) {
             {product.name}
           </h3>
 
-          {/* Subtle Rating / Finish row */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '6px' }}>
-            <Star size={12} fill="#EAB308" color="#EAB308" aria-hidden="true" />
-            <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#1F1A17' }}>
-              {product.average_rating || '4.8'}
-            </span>
-            <span style={{ fontSize: '0.70rem', color: '#8E857C' }}>
-              • {product.category_name || '1g Gold'}
+          {/* Rating (only when real review data exists) + Category */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '6px', minHeight: '16px' }}>
+            {hasRating && (
+              <>
+                <Star size={12} fill="var(--color-primary)" color="var(--color-primary)" aria-hidden="true" />
+                <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--color-text-primary)' }}>
+                  {product.average_rating}
+                </span>
+                <span style={{ fontSize: '0.70rem', color: 'var(--color-text-secondary)' }}>•</span>
+              </>
+            )}
+            <span style={{ fontSize: '0.70rem', color: 'var(--color-text-secondary)' }}>
+              {product.category_name || '1g Gold'}
             </span>
           </div>
 
@@ -193,11 +204,11 @@ export default function ProductCard({ product, showBestsellerBadge = true }) {
             }}
           >
             <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px', flexWrap: 'wrap' }}>
-              <span style={{ fontSize: '0.96rem', fontWeight: 800, color: '#520612' }}>
+              <span style={{ fontSize: '0.96rem', fontWeight: 800, color: 'var(--color-primary)' }}>
                 ₹{Number(product.discounted_price || 0).toLocaleString('en-IN')}
               </span>
               {product.regular_price > product.discounted_price && (
-                <span style={{ fontSize: '0.74rem', color: '#8E857C', textDecoration: 'line-through' }}>
+                <span style={{ fontSize: '0.74rem', color: 'var(--color-text-secondary)', textDecoration: 'line-through' }}>
                   ₹{Number(product.regular_price || 0).toLocaleString('en-IN')}
                 </span>
               )}
@@ -212,9 +223,9 @@ export default function ProductCard({ product, showBestsellerBadge = true }) {
                   width: '32px',
                   height: '32px',
                   borderRadius: '50%',
-                  border: isAdded ? '1px solid #16A34A' : '1px solid #E8E2D9',
-                  backgroundColor: isAdded ? '#DCFCE7' : '#FAF7F2',
-                  color: isAdded ? '#16A34A' : '#520612',
+                  border: isAdded ? '1px solid var(--color-primary)' : '1px solid var(--color-border)',
+                  backgroundColor: isAdded ? 'var(--color-primary)' : 'var(--color-surface-purple)',
+                  color: isAdded ? 'var(--color-white)' : 'var(--color-primary)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',

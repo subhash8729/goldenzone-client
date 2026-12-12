@@ -7,7 +7,6 @@ import { categoryService, settingService } from './services/api';
 import { getMergedSettings } from './config/siteDetails';
 
 import Header from './components/Header';
-import Footer from './components/Footer';
 import CartDrawer from './components/CartDrawer';
 import AuthModal from './components/AuthModal';
 import SitePreloader from './components/SitePreloader';
@@ -37,7 +36,7 @@ function AppContent({ settings, categories }) {
       <AuthModal />
       <Toast toast={toast} onClose={closeToast} onOpenCart={openCart} />
 
-      <main id="main-content" style={{ flex: 1 }}>
+      <main id="main-content" style={{ flex: 1, backgroundColor: 'var(--color-white)' }}>
         <ErrorBoundary>
           <Routes>
             <Route path="/" element={<HomePage settings={settings} categories={categories} />} />
@@ -55,8 +54,6 @@ function AppContent({ settings, categories }) {
           </Routes>
         </ErrorBoundary>
       </main>
-
-      <Footer settings={settings} />
     </div>
   );
 }

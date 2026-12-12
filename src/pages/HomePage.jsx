@@ -1,13 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import Hero from '../components/Hero';
-import AnnouncementBar from '../components/AnnouncementBar';
 import CategoryGrid from '../components/CategoryGrid';
 import ProductCard from '../components/ProductCard';
 import MoveToTop from '../components/MoveToTop';
 import { ProductGridSkeleton } from '../components/LoadingSkeleton';
 import { productService } from '../services/api';
-import { ArrowRight, Phone, Truck, ShieldCheck, RotateCcw } from 'lucide-react';
+import { ArrowRight, Headphones } from 'lucide-react';
 import { WhatsAppIcon } from '../components/Icons';
 
 export default function HomePage({ settings = {}, categories = [] }) {
@@ -37,152 +36,36 @@ export default function HomePage({ settings = {}, categories = [] }) {
   }, []);
 
   const whatsappNumber = (settings.whatsapp_number || '919286129921').replace(/\D/g, '');
-  const contactPhone = settings.contact_phone || '9286129921';
   const whatsappChatUrl =
     settings.whatsapp_chat_url ||
     `https://wa.me/${whatsappNumber}?text=Hello,%20I%20want%20to%20know%20more%20about%20Golden%20Zone%20jewellery.`;
-  const whatsappGroupUrl =
-    settings.whatsapp_group_url || 'https://chat.whatsapp.com/B6xyKtDmLW10E3JJS8dECc?mode=gi_t';
 
   return (
-    <div>
-      {/* 1. Hero Showcase Card */}
+    <div style={{ backgroundColor: 'var(--color-white)' }}>
+      {/* 1. Hero Video Showcase */}
       <Hero settings={settings} />
 
-      {/* 2. Shop by Category */}
+      {/* 2. Compact Circular Categories */}
       <CategoryGrid categories={categories} />
 
-      {/* 3. Trust Assurance 3-Card Row (Matches UI reference) */}
-      <section style={{ maxWidth: '1200px', margin: '0 auto', padding: '12px 14px 18px' }}>
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-            gap: '10px'
-          }}
-        >
-          <div
-            style={{
-              backgroundColor: '#FFFFFF',
-              border: '1px solid #EDE6DC',
-              borderRadius: '14px',
-              padding: '14px 8px',
-              textAlign: 'center',
-              boxShadow: '0 2px 6px rgba(82, 6, 18, 0.03)'
-            }}
-          >
-            <div
-              style={{
-                width: '34px',
-                height: '34px',
-                borderRadius: '10px',
-                backgroundColor: '#FAF7F2',
-                color: '#520612',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                margin: '0 auto 8px'
-              }}
-            >
-              <Truck size={18} aria-hidden="true" />
-            </div>
-            <p style={{ fontSize: '0.76rem', fontWeight: 800, color: '#1F1A17', lineHeight: 1.2 }}>
-              Free Shipping
-            </p>
-            <p style={{ fontSize: '0.68rem', color: '#8E857C', marginTop: '2px' }}>
-              Insured Pan-India
-            </p>
-          </div>
-
-          <div
-            style={{
-              backgroundColor: '#FFFFFF',
-              border: '1px solid #EDE6DC',
-              borderRadius: '14px',
-              padding: '14px 8px',
-              textAlign: 'center',
-              boxShadow: '0 2px 6px rgba(82, 6, 18, 0.03)'
-            }}
-          >
-            <div
-              style={{
-                width: '34px',
-                height: '34px',
-                borderRadius: '10px',
-                backgroundColor: '#FAF7F2',
-                color: '#520612',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                margin: '0 auto 8px'
-              }}
-            >
-              <ShieldCheck size={18} aria-hidden="true" />
-            </div>
-            <p style={{ fontSize: '0.76rem', fontWeight: 800, color: '#1F1A17', lineHeight: 1.2 }}>
-              Secure Payment
-            </p>
-            <p style={{ fontSize: '0.68rem', color: '#8E857C', marginTop: '2px' }}>
-              100% Safe
-            </p>
-          </div>
-
-          <div
-            style={{
-              backgroundColor: '#FFFFFF',
-              border: '1px solid #EDE6DC',
-              borderRadius: '14px',
-              padding: '14px 8px',
-              textAlign: 'center',
-              boxShadow: '0 2px 6px rgba(82, 6, 18, 0.03)'
-            }}
-          >
-            <div
-              style={{
-                width: '34px',
-                height: '34px',
-                borderRadius: '10px',
-                backgroundColor: '#FAF7F2',
-                color: '#520612',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                margin: '0 auto 8px'
-              }}
-            >
-              <RotateCcw size={18} aria-hidden="true" />
-            </div>
-            <p style={{ fontSize: '0.76rem', fontWeight: 800, color: '#1F1A17', lineHeight: 1.2 }}>
-              1g Gold-Plated
-            </p>
-            <p style={{ fontSize: '0.68rem', color: '#8E857C', marginTop: '2px' }}>
-              Premium Finish
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* 4. Announcement Ticker */}
-      <AnnouncementBar text={settings.announcement_bar} />
-
-      {/* 5. Curated Recommendations Grid */}
-      <section style={{ maxWidth: '1200px', margin: '0 auto', padding: '22px 14px 32px' }}>
+      {/* 3. Curated Jewellery Grid */}
+      <section style={{ maxWidth: '1200px', margin: '0 auto', padding: '16px 14px 28px' }}>
         <div
           style={{
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            marginBottom: '16px'
+            marginBottom: '14px'
           }}
         >
           <h2
             style={{
-              fontSize: '1.25rem',
-              color: '#3A0610',
-              fontWeight: 800
+              fontSize: '1.1rem',
+              color: 'var(--color-text-primary)',
+              fontWeight: 700
             }}
           >
-            Recommendations
+            Featured Jewellery
           </h2>
           <Link
             to="/shop"
@@ -190,12 +73,12 @@ export default function HomePage({ settings = {}, categories = [] }) {
               display: 'inline-flex',
               alignItems: 'center',
               gap: '4px',
-              fontSize: '0.80rem',
+              fontSize: '0.78rem',
               fontWeight: 700,
-              color: '#520612'
+              color: 'var(--color-primary)'
             }}
           >
-            View All <ArrowRight size={14} aria-hidden="true" />
+            Explore All <ArrowRight size={14} aria-hidden="true" />
           </Link>
         </div>
 
@@ -208,165 +91,68 @@ export default function HomePage({ settings = {}, categories = [] }) {
             ))}
           </div>
         ) : (
-          <div style={{ textAlign: 'center', padding: '32px 16px', color: '#8E857C' }}>
-            <p style={{ fontSize: '0.88rem' }}>Explore our exquisite handcrafted jewellery collection.</p>
+          <div style={{ textAlign: 'center', padding: '32px 16px', color: 'var(--color-text-secondary)' }}>
+            <p style={{ fontSize: '0.88rem' }}>Explore our handcrafted 1 gram gold-plated jewellery collection.</p>
           </div>
         )}
 
-        <div style={{ textAlign: 'center', marginTop: '26px' }}>
-          <Link
-            to="/shop"
-            className="btn-maroon"
-            style={{
-              padding: '12px 30px',
-              fontSize: '0.86rem',
-              fontWeight: 700,
-              letterSpacing: '0.03em'
-            }}
-          >
-            Explore Full Collection <ArrowRight size={16} aria-hidden="true" />
-          </Link>
-        </div>
-      </section>
+        {/* Minimal Support Bar (Replaces Footer Links cleanly) */}
+        <div
+          style={{
+            marginTop: '24px',
+            padding: '14px 16px',
+            backgroundColor: 'var(--color-bg-light)',
+            border: '1px solid var(--color-border)',
+            borderRadius: '14px',
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '12px'
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <div
+              style={{
+                width: '34px',
+                height: '34px',
+                borderRadius: '50%',
+                backgroundColor: 'var(--color-surface-purple)',
+                color: 'var(--color-primary)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0
+              }}
+            >
+              <Headphones size={17} aria-hidden="true" />
+            </div>
+            <div>
+              <p style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--color-text-primary)' }}>
+                Need assistance with sizing or orders?
+              </p>
+              <p style={{ fontSize: '0.74rem', color: 'var(--color-text-secondary)' }}>
+                Reach Golden Zone care directly
+              </p>
+            </div>
+          </div>
 
-      {/* 6. Connect With Golden Zone */}
-      <section
-        style={{
-          backgroundColor: '#FFFFFF',
-          borderTop: '1px solid #EDE6DC',
-          borderBottom: '1px solid #EDE6DC',
-          padding: '32px 16px 36px'
-        }}
-      >
-        <div style={{ maxWidth: '920px', margin: '0 auto', textAlign: 'center' }}>
-          <h3
-            style={{
-              fontSize: '1.25rem',
-              color: '#520612',
-              fontWeight: 800,
-              marginBottom: '6px'
-            }}
-          >
-            Connect With Golden Zone
-          </h3>
-          <p style={{ fontSize: '0.82rem', color: '#6B635B', marginBottom: '20px' }}>
-            Have questions about jewellery styling or urgent orders? Our support team is here to assist.
-          </p>
-
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-              gap: '12px'
-            }}
-          >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            <Link
+              to="/contact"
+              className="btn-outline"
+              style={{ padding: '7px 14px', fontSize: '0.78rem' }}
+            >
+              Contact Support
+            </Link>
             <a
               href={whatsappChatUrl}
               target="_blank"
               rel="noopener noreferrer"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '12px',
-                padding: '14px 16px',
-                backgroundColor: '#FAF7F2',
-                border: '1px solid #E8E2D9',
-                borderRadius: '14px',
-                textDecoration: 'none',
-                color: '#1F1A17'
-              }}
+              className="btn-purple"
+              style={{ padding: '7px 14px', fontSize: '0.78rem' }}
             >
-              <div
-                style={{
-                  width: '42px',
-                  height: '42px',
-                  borderRadius: '50%',
-                  backgroundColor: '#16A34A',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: '#FFFFFF',
-                  flexShrink: 0
-                }}
-              >
-                <WhatsAppIcon size={22} />
-              </div>
-              <div style={{ textAlign: 'left' }}>
-                <div style={{ fontSize: '0.86rem', fontWeight: 700, color: '#1F1A17' }}>WhatsApp</div>
-                <div style={{ fontSize: '0.74rem', color: '#6B635B' }}>Chat with our jewellery team</div>
-              </div>
-            </a>
-
-            <a
-              href={`tel:${contactPhone}`}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '12px',
-                padding: '14px 16px',
-                backgroundColor: '#FAF7F2',
-                border: '1px solid #E8E2D9',
-                borderRadius: '14px',
-                textDecoration: 'none',
-                color: '#1F1A17'
-              }}
-            >
-              <div
-                style={{
-                  width: '42px',
-                  height: '42px',
-                  borderRadius: '50%',
-                  backgroundColor: '#C5A059',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: '#1F1A17',
-                  flexShrink: 0
-                }}
-              >
-                <Phone size={20} aria-hidden="true" />
-              </div>
-              <div style={{ textAlign: 'left' }}>
-                <div style={{ fontSize: '0.86rem', fontWeight: 700, color: '#1F1A17' }}>Call Support</div>
-                <div style={{ fontSize: '0.74rem', color: '#6B635B' }}>{contactPhone}</div>
-              </div>
-            </a>
-
-            <a
-              href={whatsappGroupUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '12px',
-                padding: '14px 16px',
-                backgroundColor: '#FAF7F2',
-                border: '1px solid #E8E2D9',
-                borderRadius: '14px',
-                textDecoration: 'none',
-                color: '#1F1A17'
-              }}
-            >
-              <div
-                style={{
-                  width: '42px',
-                  height: '42px',
-                  borderRadius: '50%',
-                  backgroundColor: '#520612',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: '#F5E8C7',
-                  flexShrink: 0
-                }}
-              >
-                <WhatsAppIcon size={22} />
-              </div>
-              <div style={{ textAlign: 'left' }}>
-                <div style={{ fontSize: '0.86rem', fontWeight: 700, color: '#1F1A17' }}>WhatsApp VIP Group</div>
-                <div style={{ fontSize: '0.74rem', color: '#6B635B' }}>Join exclusive member drops</div>
-              </div>
+              <WhatsAppIcon size={15} /> WhatsApp
             </a>
           </div>
         </div>

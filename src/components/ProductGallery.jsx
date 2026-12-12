@@ -59,11 +59,11 @@ export default function ProductGallery({ images = [], productName = 'Jewellery',
           position: 'relative',
           width: '100%',
           aspectRatio: '1 / 0.92',
-          backgroundColor: '#F7F1E8',
+          backgroundColor: 'var(--color-white)',
           borderRadius: '20px',
           overflow: 'hidden',
-          border: '1px solid #EDE6DC',
-          boxShadow: '0 6px 20px rgba(82, 6, 18, 0.05)',
+          border: '1px solid var(--color-border)',
+          boxShadow: '0 4px 16px rgba(81, 1, 147, 0.04)',
           cursor: 'zoom-in'
         }}
         onClick={() => setIsZoomOpen(true)}
@@ -78,11 +78,11 @@ export default function ProductGallery({ images = [], productName = 'Jewellery',
           }}
         >
           {displayImages.map((img, idx) => (
-            <div key={idx} style={{ width: '100%', height: '100%', flexShrink: 0 }}>
+            <div key={idx} style={{ width: '100%', height: '100%', flexShrink: 0, padding: '10px', boxSizing: 'border-box' }}>
               <img
                 src={img}
                 alt={`${productName} view ${idx + 1}`}
-                style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block', borderRadius: '12px' }}
                 loading={idx === 0 ? 'eager' : 'lazy'}
               />
             </div>
@@ -109,9 +109,9 @@ export default function ProductGallery({ images = [], productName = 'Jewellery',
             }}
             aria-label="Zoom product image"
             style={{
-              backgroundColor: 'rgba(255, 255, 255, 0.9)',
-              color: '#520612',
-              border: '1px solid rgba(232, 226, 217, 0.9)',
+              backgroundColor: 'rgba(255, 255, 255, 0.94)',
+              color: 'var(--color-primary)',
+              border: '1px solid var(--color-border)',
               borderRadius: '50%',
               width: '36px',
               height: '36px',
@@ -119,7 +119,7 @@ export default function ProductGallery({ images = [], productName = 'Jewellery',
               alignItems: 'center',
               justifyContent: 'center',
               cursor: 'pointer',
-              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)'
+              boxShadow: '0 2px 8px rgba(81, 1, 147, 0.08)'
             }}
           >
             <Maximize2 size={15} aria-hidden="true" />
@@ -138,9 +138,9 @@ export default function ProductGallery({ images = [], productName = 'Jewellery',
                 left: '10px',
                 top: '50%',
                 transform: 'translateY(-50%)',
-                backgroundColor: 'rgba(255, 255, 255, 0.9)',
-                color: '#520612',
-                border: 'none',
+                backgroundColor: 'rgba(255, 255, 255, 0.94)',
+                color: 'var(--color-primary)',
+                border: '1px solid var(--color-border)',
                 borderRadius: '50%',
                 width: '36px',
                 height: '36px',
@@ -148,7 +148,7 @@ export default function ProductGallery({ images = [], productName = 'Jewellery',
                 alignItems: 'center',
                 justifyContent: 'center',
                 cursor: 'pointer',
-                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.12)',
+                boxShadow: '0 2px 8px rgba(81, 1, 147, 0.1)',
                 zIndex: 2
               }}
             >
@@ -163,9 +163,9 @@ export default function ProductGallery({ images = [], productName = 'Jewellery',
                 right: '10px',
                 top: '50%',
                 transform: 'translateY(-50%)',
-                backgroundColor: 'rgba(255, 255, 255, 0.9)',
-                color: '#520612',
-                border: 'none',
+                backgroundColor: 'rgba(255, 255, 255, 0.94)',
+                color: 'var(--color-primary)',
+                border: '1px solid var(--color-border)',
                 borderRadius: '50%',
                 width: '36px',
                 height: '36px',
@@ -173,7 +173,7 @@ export default function ProductGallery({ images = [], productName = 'Jewellery',
                 alignItems: 'center',
                 justifyContent: 'center',
                 cursor: 'pointer',
-                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.12)',
+                boxShadow: '0 2px 8px rgba(81, 1, 147, 0.1)',
                 zIndex: 2
               }}
             >
@@ -182,7 +182,7 @@ export default function ProductGallery({ images = [], productName = 'Jewellery',
           </>
         )}
 
-        {/* Dots Indicator matching design reference */}
+        {/* Dots Indicator */}
         {displayImages.length > 1 && (
           <div
             style={{
@@ -194,7 +194,8 @@ export default function ProductGallery({ images = [], productName = 'Jewellery',
               gap: '6px',
               padding: '4px 10px',
               borderRadius: '9999px',
-              backgroundColor: 'rgba(255, 255, 255, 0.78)',
+              backgroundColor: 'rgba(255, 255, 255, 0.88)',
+              border: '1px solid var(--color-border)',
               backdropFilter: 'blur(4px)',
               zIndex: 2
             }}
@@ -214,7 +215,7 @@ export default function ProductGallery({ images = [], productName = 'Jewellery',
                   borderRadius: '9999px',
                   border: 'none',
                   padding: 0,
-                  backgroundColor: activeIndex === idx ? '#520612' : '#C7BCB0',
+                  backgroundColor: activeIndex === idx ? 'var(--color-primary)' : 'var(--color-border)',
                   cursor: 'pointer',
                   transition: 'all 0.2s ease'
                 }}
@@ -248,14 +249,14 @@ export default function ProductGallery({ images = [], productName = 'Jewellery',
                 borderRadius: '10px',
                 overflow: 'hidden',
                 flexShrink: 0,
-                border: activeIndex === idx ? '2px solid #520612' : '1px solid #E8E2D9',
-                padding: 0,
-                backgroundColor: '#FFFFFF',
+                border: activeIndex === idx ? '2px solid var(--color-primary)' : '1px solid var(--color-border)',
+                padding: '2px',
+                backgroundColor: 'var(--color-white)',
                 cursor: 'pointer',
-                opacity: activeIndex === idx ? 1 : 0.7
+                opacity: activeIndex === idx ? 1 : 0.72
               }}
             >
-              <img src={img} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} loading="lazy" />
+              <img src={img} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain', borderRadius: '6px' }} loading="lazy" />
             </button>
           ))}
         </div>
@@ -284,9 +285,9 @@ export default function ProductGallery({ images = [], productName = 'Jewellery',
               position: 'absolute',
               top: '-14px',
               right: '-14px',
-              backgroundColor: '#FFFFFF',
-              color: '#520612',
-              border: 'none',
+              backgroundColor: 'var(--color-white)',
+              color: 'var(--color-primary)',
+              border: '1px solid var(--color-border)',
               borderRadius: '50%',
               width: '38px',
               height: '38px',
@@ -294,7 +295,7 @@ export default function ProductGallery({ images = [], productName = 'Jewellery',
               alignItems: 'center',
               justifyContent: 'center',
               cursor: 'pointer',
-              boxShadow: '0 4px 12px rgba(0,0,0,0.25)'
+              boxShadow: '0 4px 12px rgba(36, 32, 42, 0.22)'
             }}
           >
             <X size={20} aria-hidden="true" />

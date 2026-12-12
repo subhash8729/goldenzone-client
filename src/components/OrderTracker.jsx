@@ -8,8 +8,8 @@ export default function OrderTracker({ order }) {
   if (!order) return null;
 
   const statusLabel = order.is_delivered ? 'Delivered' : order.is_shipped ? 'Shipped' : 'Ordered';
-  const statusBg = order.is_delivered ? '#DCFCE7' : order.is_shipped ? '#FEF3C7' : '#F7EEDB';
-  const statusColor = order.is_delivered ? '#166534' : order.is_shipped ? '#92400E' : '#520612';
+  const statusBg = order.is_delivered ? 'var(--color-primary)' : order.is_shipped ? 'var(--color-surface-purple)' : 'var(--color-surface-purple)';
+  const statusColor = order.is_delivered ? 'var(--color-white)' : 'var(--color-primary)';
 
   const steps = [
     {
@@ -42,11 +42,11 @@ export default function OrderTracker({ order }) {
       {/* Order Status & Vertical Timeline Card */}
       <div
         style={{
-          backgroundColor: '#FFFFFF',
+          backgroundColor: 'var(--color-white)',
           borderRadius: '18px',
-          border: '1px solid #EDE6DC',
+          border: '1px solid var(--color-border)',
           padding: '18px 16px',
-          boxShadow: '0 4px 16px rgba(82, 6, 18, 0.04)'
+          boxShadow: '0 4px 16px rgba(81, 1, 147, 0.04)'
         }}
       >
         <div
@@ -59,13 +59,14 @@ export default function OrderTracker({ order }) {
             flexWrap: 'wrap'
           }}
         >
-          <h2 style={{ fontSize: '1.05rem', color: '#3A0610', fontWeight: 800 }}>
+          <h2 style={{ fontSize: '1.05rem', color: 'var(--color-text-primary)', fontWeight: 800 }}>
             Order #{order.order_number}
           </h2>
           <span
             style={{
               backgroundColor: statusBg,
               color: statusColor,
+              border: '1px solid var(--color-border)',
               padding: '4px 12px',
               borderRadius: '9999px',
               fontSize: '0.74rem',
@@ -86,7 +87,7 @@ export default function OrderTracker({ order }) {
               top: '12px',
               bottom: '22px',
               width: '2px',
-              backgroundColor: '#E8E2D9'
+              backgroundColor: 'var(--color-border)'
             }}
           />
 
@@ -109,9 +110,9 @@ export default function OrderTracker({ order }) {
                     width: '22px',
                     height: '22px',
                     borderRadius: '50%',
-                    backgroundColor: isDone ? '#520612' : '#FFFFFF',
-                    border: isDone ? '2px solid #520612' : '2px solid #D4C9BC',
-                    color: '#FFFFFF',
+                    backgroundColor: isDone ? 'var(--color-primary)' : 'var(--color-white)',
+                    border: isDone ? '2px solid var(--color-primary)' : '2px solid var(--color-border)',
+                    color: 'var(--color-white)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -122,16 +123,16 @@ export default function OrderTracker({ order }) {
                 </div>
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '8px', flexWrap: 'wrap' }}>
-                  <h3 style={{ fontSize: '0.90rem', fontWeight: isDone ? 800 : 600, color: isDone ? '#1F1A17' : '#8E857C' }}>
+                  <h3 style={{ fontSize: '0.90rem', fontWeight: isDone ? 800 : 600, color: isDone ? 'var(--color-text-primary)' : 'var(--color-text-secondary)' }}>
                     {st.title}
                   </h3>
                   {st.timestamp && (
-                    <span style={{ fontSize: '0.72rem', color: '#8E857C' }}>
+                    <span style={{ fontSize: '0.72rem', color: 'var(--color-text-secondary)' }}>
                       {st.timestamp}
                     </span>
                   )}
                 </div>
-                <p style={{ fontSize: '0.76rem', color: '#6B635B', marginTop: '2px' }}>
+                <p style={{ fontSize: '0.76rem', color: 'var(--color-text-secondary)', marginTop: '2px' }}>
                   {st.subtitle}
                 </p>
               </div>
@@ -144,14 +145,14 @@ export default function OrderTracker({ order }) {
       {order.items && order.items.length > 0 && (
         <div
           style={{
-            backgroundColor: '#FFFFFF',
+            backgroundColor: 'var(--color-white)',
             borderRadius: '18px',
-            border: '1px solid #EDE6DC',
+            border: '1px solid var(--color-border)',
             padding: '16px',
-            boxShadow: '0 2px 10px rgba(82, 6, 18, 0.03)'
+            boxShadow: '0 2px 10px rgba(81, 1, 147, 0.03)'
           }}
         >
-          <h3 style={{ fontSize: '0.92rem', fontWeight: 800, color: '#1F1A17', marginBottom: '12px' }}>
+          <h3 style={{ fontSize: '0.92rem', fontWeight: 800, color: 'var(--color-text-primary)', marginBottom: '12px' }}>
             Items ({order.items.length})
           </h3>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -164,20 +165,22 @@ export default function OrderTracker({ order }) {
                     width: '54px',
                     height: '54px',
                     borderRadius: '10px',
-                    objectFit: 'cover',
-                    backgroundColor: '#F7F1E8',
+                    objectFit: 'contain',
+                    backgroundColor: 'var(--color-white)',
+                    border: '1px solid var(--color-border)',
+                    padding: '3px',
                     flexShrink: 0
                   }}
                 />
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <p style={{ fontSize: '0.86rem', fontWeight: 700, color: '#1F1A17', lineHeight: 1.25 }}>
+                  <p style={{ fontSize: '0.86rem', fontWeight: 700, color: 'var(--color-text-primary)', lineHeight: 1.25 }}>
                     {it.product_name}
                   </p>
-                  <p style={{ fontSize: '0.74rem', color: '#8E857C', marginTop: '2px' }}>
+                  <p style={{ fontSize: '0.74rem', color: 'var(--color-text-secondary)', marginTop: '2px' }}>
                     Qty: {it.quantity}
                   </p>
                 </div>
-                <span style={{ fontSize: '0.90rem', fontWeight: 800, color: '#520612' }}>
+                <span style={{ fontSize: '0.90rem', fontWeight: 800, color: 'var(--color-primary)' }}>
                   ₹{(Number(it.unit_price || 0) * it.quantity).toLocaleString('en-IN')}
                 </span>
               </div>
@@ -189,9 +192,9 @@ export default function OrderTracker({ order }) {
       {/* Payment Card */}
       <div
         style={{
-          backgroundColor: '#FFFFFF',
+          backgroundColor: 'var(--color-white)',
           borderRadius: '18px',
-          border: '1px solid #EDE6DC',
+          border: '1px solid var(--color-border)',
           padding: '16px',
           display: 'flex',
           alignItems: 'center',
@@ -200,10 +203,10 @@ export default function OrderTracker({ order }) {
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <CreditCard size={20} color="#3A0610" aria-hidden="true" />
+          <CreditCard size={20} color="var(--color-primary)" aria-hidden="true" />
           <div>
-            <p style={{ fontSize: '0.88rem', fontWeight: 800, color: '#1F1A17' }}>Payment</p>
-            <p style={{ fontSize: '0.76rem', color: '#6B635B' }}>
+            <p style={{ fontSize: '0.88rem', fontWeight: 800, color: 'var(--color-text-primary)' }}>Payment</p>
+            <p style={{ fontSize: '0.76rem', color: 'var(--color-text-secondary)' }}>
               {isCod
                 ? `COD (₹${Number(order.advance_amount || 0).toLocaleString('en-IN')} paid, ₹${Number(
                     order.remaining_cod_amount || 0
@@ -215,8 +218,9 @@ export default function OrderTracker({ order }) {
 
         <span
           style={{
-            backgroundColor: order.payment_status === 'PAID' ? '#DCFCE7' : '#FEF2F2',
-            color: order.payment_status === 'PAID' ? '#166534' : '#991B1B',
+            backgroundColor: order.payment_status === 'PAID' ? 'var(--color-surface-purple)' : 'var(--color-bg-light)',
+            color: order.payment_status === 'PAID' ? 'var(--color-primary)' : 'var(--color-text-secondary)',
+            border: '1px solid var(--color-border)',
             padding: '4px 12px',
             borderRadius: '9999px',
             fontSize: '0.74rem',
@@ -230,23 +234,23 @@ export default function OrderTracker({ order }) {
       {/* Delivery Address Card */}
       <div
         style={{
-          backgroundColor: '#FFFFFF',
+          backgroundColor: 'var(--color-white)',
           borderRadius: '18px',
-          border: '1px solid #EDE6DC',
+          border: '1px solid var(--color-border)',
           padding: '16px',
           fontSize: '0.82rem',
-          color: '#1F1A17',
+          color: 'var(--color-text-primary)',
           lineHeight: 1.5
         }}
       >
-        <h3 style={{ fontSize: '0.88rem', fontWeight: 800, color: '#3A0610', marginBottom: '4px' }}>
+        <h3 style={{ fontSize: '0.88rem', fontWeight: 800, color: 'var(--color-primary)', marginBottom: '4px' }}>
           Delivery Address
         </h3>
         <p style={{ fontWeight: 600 }}>
           {order.full_name && order.full_name !== 'Customer' ? `${order.full_name} ` : ''}(+91 {order.primary_mobile})
         </p>
-        <p style={{ color: '#4B433E' }}>{order.address}</p>
-        <p style={{ color: '#6B635B' }}>
+        <p style={{ color: 'var(--color-text-secondary)' }}>{order.address}</p>
+        <p style={{ color: 'var(--color-text-secondary)' }}>
           {[order.city || order.village, order.district !== `PIN ${order.pincode}` ? order.district : null, order.state !== 'India' ? order.state : null]
             .filter(Boolean)
             .join(', ')}
